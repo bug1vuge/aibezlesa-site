@@ -3,7 +3,7 @@ import { coverOf, coverSet } from "../data/catalog";
 import "./book.css";
 
 // ширина обложки на экране — по ней браузер выбирает файл нужного размера
-const SIZES = { sm: "150px", md: "250px", lg: "360px" } as const;
+const SIZES = { sm: "180px", md: "250px", lg: "360px" } as const;
 
 /** Объёмная обложка гайда: обложка, корешок и обрез страниц. При наведении мышью — лёгкий наклон к курсору. */
 export function Book({ id, title, size = "md", tilt = true, eager = false, className = "", style }: {

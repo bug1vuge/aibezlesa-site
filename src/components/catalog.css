@@ -19,29 +19,43 @@
 .cat__count { font-size: 12.5px; font-weight: 600; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent); }
 
 
-.cat__grid { position: relative; display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 18px; }
+.cat__grid { position: relative; display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
 
+/* карточка гайда: обложка крупно на цветной подложке, текст под ней */
 .gcard {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 22px;
-  padding: 24px 24px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 10px 22px;
   border-radius: var(--r-card);
   background: #fff;
   box-shadow: 0 1px 0 var(--line), 0 24px 50px -40px rgba(20, 22, 58, 0.5);
 }
-.gcard__cover { border: 0; padding: 6px 0 0; background: none; cursor: pointer; align-self: start; }
-.gcard__cover .book { --w: 112px; --t: 8px; }
-.gcard__cover:hover .book { --ry: -26deg; --rx: 6deg; }
-.gcard__body { display: flex; flex-direction: column; min-width: 0; }
+.gcard__cover {
+  display: grid;
+  place-items: center;
+  height: 300px;
+  margin-bottom: 20px;
+  border: 0;
+  padding: 0;
+  border-radius: calc(var(--r-card) - 8px);
+  background: radial-gradient(120% 90% at 50% 100%, #dcd6ff 0%, #eeebff 55%, #f6f4ff 100%);
+  cursor: pointer;
+  overflow: hidden;
+}
+.gcard--build .gcard__cover { background: radial-gradient(120% 90% at 50% 100%, #ffd9cf 0%, #ffece6 55%, #fff6f2 100%); }
+.gcard__cover:focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; }
+.gcard__cover .book { --w: 178px; --t: 10px; --ry: -9deg; --rx: 2deg; }
+.gcard__cover:hover .book { --ry: -20deg; --rx: 5deg; }
+.gcard__body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 0 14px; }
 .gcard__aud { margin: 0 0 6px; min-height: 1.4em; font-size: 13.5px; font-weight: 600; color: var(--violet); }
 .gcard--build .gcard__aud { color: #c2473a; }
-.gcard__title { font-size: 19px; line-height: 1.2; margin-bottom: 8px; hyphens: auto; overflow-wrap: break-word; }
+.gcard__title { font-size: 20px; line-height: 1.2; margin-bottom: 8px; hyphens: auto; overflow-wrap: break-word; }
 .gcard__title button { all: unset; cursor: pointer; }
 .gcard__title button:hover { color: var(--violet); }
 .gcard__title button:focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; border-radius: 4px; }
 .gcard__short { margin: 0 0 8px; color: var(--mute); font-size: 15px; line-height: 1.45; }
-.gcard__meta { margin: 0 0 16px; font-size: 13.5px; color: var(--mute); }
+.gcard__meta { margin: 0 0 18px; font-size: 13.5px; color: var(--mute); }
 .gcard__actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 
 .bcard {
@@ -66,16 +80,11 @@
 .bcard__price s { color: var(--mute); text-decoration-color: var(--dawn); }
 .bcard--hot .bcard__price s { color: rgba(255, 255, 255, 0.55); }
 
-@media (max-width: 520px) {
-  .gcard { gap: 16px; padding: 20px 18px 20px 20px; }
-  .gcard__cover .book { --w: 82px; --t: 6px; }
-  .gcard__title { font-size: 17px; }
-}
-
 @media (max-width: 400px) {
-  .gcard { grid-template-columns: 64px 1fr; gap: 14px; padding: 18px 16px; }
-  .gcard__cover .book { --w: 64px; --t: 5px; }
-  .gcard__title { font-size: 16px; }
+  .gcard__cover { height: 270px; }
+  .gcard__cover .book { --w: 160px; }
+  .gcard__body { padding: 0 8px; }
+  .gcard__title { font-size: 18px; }
   .gcard__short { font-size: 14px; }
   .bcard { padding: 24px 20px; }
   .bcard__price b { font-size: 30px; }
