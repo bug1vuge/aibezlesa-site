@@ -6,9 +6,10 @@ import { guideById, NICHES } from "../data/catalog";
 import { gsap, prefersReduced, useGSAP } from "../lib/motion";
 
 /**
- * Параллакс в духе первого экрана: ночной лес из пяти рядов елей. При прокрутке дальние ряды
- * почти стоят, ближние поднимаются быстро, свет в просеке разгорается. Между рядами светятся
- * обложки методичек, как фонари. На компьютере лес ещё и чуть следует за мышью.
+ * Параллакс-подложка в духе первого экрана: ночной лес лежит на фоне и прокручивается втрое
+ * медленнее страницы, а текст и кнопки проезжают поверх него. Внутри подложки ряды елей ещё
+ * чуть-чуть расходятся по глубине, между ними светятся обложки методичек. На компьютере лес
+ * слегка следует за мышью.
  */
 const LANTERNS: { id: string; x: number; y: number; depth: number; rot: number }[] = [
   { id: "smm", x: 24, y: 64, depth: 1, rot: -7 },
@@ -19,7 +20,9 @@ const LANTERNS: { id: string; x: number; y: number; depth: number; rot: number }
   { id: "realty", x: 89, y: 81, depth: 3, rot: -9 },
 ];
 // как далеко ряд уезжает за время прохождения секции (в процентах его высоты) и сдвиг от мыши (px)
-const TRAVEL = [1.5, 3, 5, 7.5, 10.5];
+const TRAVEL = [0.5, 1, 2, 3, 4.5];
+// подложка движется со скоростью 30% от прокрутки страницы
+const SPEED = 0.3;
 const MOUSE = [4, 8, 14, 22, 32];
 
 export function Professions() {
@@ -28,7 +31,14 @@ export function Professions() {
 
   useGSAP(() => {
     const el = root.current;
-    if (!el || prefersReduced()) return;
+    if (!el) return;
+    if (prefersReduced()) { el.classList.add("is-static"); return; }
+    // подложка: пока секция проходит экран, фон сдвигается относительно неё в обратную сторону,
+    // поэтому на экране он плывёт медленнее текста
+    gsap.fromTo(el.querySelector(".prof__scene"), { y: () => -(1 - SPEED) * window.innerHeight }, {
+      y: () => (1 - SPEED) * el.offsetHeight, ease: "none",
+      scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+    });
     const mobile = window.matchMedia("(max-width: 720px)").matches;
     const k = mobile ? 0.6 : 1;
     const st = { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 };

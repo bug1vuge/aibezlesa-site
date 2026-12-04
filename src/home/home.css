@@ -168,8 +168,9 @@
 }
 
 /* ================= параллакс: ночной лес с методичками ================= */
-.prof { position: relative; overflow: hidden; min-height: 125svh; color: #fff; background: linear-gradient(180deg, #0f1131 0%, #1c1f5c 42%, #34297a 70%, #3d2f86 100%); }
-.prof__scene { position: absolute; inset: 0; pointer-events: none; }
+.prof { position: relative; overflow: hidden; min-height: 150svh; color: #fff; background: linear-gradient(180deg, #0f1131 0%, #1c1f5c 42%, #34297a 70%, #3d2f86 100%); }
+.prof__scene { position: absolute; left: 0; right: 0; top: 0; height: calc(70svh + 30% + 80px); pointer-events: none; will-change: transform; background: linear-gradient(180deg, #0f1131 0%, #1c1f5c 42%, #34297a 70%, #3d2f86 100%); }
+.prof.is-static .prof__scene { height: 100%; }
 .prof__stars { position: absolute; inset: 0 0 auto; width: 100%; height: 70%; opacity: 0.8; }
 .prof__glow { position: absolute; left: 50%; top: 70%; width: min(1100px, 120vw); aspect-ratio: 1.6; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(closest-side, #ffe1c4 0%, rgba(255, 154, 107, 0.75) 22%, rgba(242, 107, 91, 0.32) 48%, rgba(108, 92, 231, 0) 100%); }
@@ -188,7 +189,7 @@
 .prof__lantern[data-depth="3"] .book { --w: 150px; --t: 10px; }
 .prof__lantern .book__cover { box-shadow: 0 0 60px -6px rgba(255, 150, 110, 0.55), 0 30px 50px -20px rgba(0, 0, 0, 0.6); }
 .prof .fireflies { z-index: 9; }
-.prof__in { position: relative; z-index: 10; display: grid; justify-items: center; text-align: center; padding-top: clamp(120px, 15vh, 180px); }
+.prof__in { position: relative; z-index: 10; display: grid; justify-items: center; text-align: center; padding: 34svh var(--pad) 58svh; }
 .prof__title { font-size: clamp(34px, 5.4vw, 76px); letter-spacing: -0.035em; max-width: 14ch; text-wrap: balance; margin-bottom: 22px; text-shadow: 0 4px 40px rgba(10, 10, 40, 0.5); }
 .prof__lead { max-width: 46ch; color: rgba(255, 255, 255, 0.78); font-size: 18px; margin-bottom: 30px; }
 .prof__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
@@ -196,7 +197,8 @@
 .prof__chip:hover { background: #fff; color: var(--ink); box-shadow: none; }
 
 @media (max-width: 720px) {
-  .prof { min-height: 165svh; }
+  .prof { min-height: 170svh; }
+  .prof__in { padding-top: 30svh; padding-bottom: 62svh; }
   .prof__lantern[data-depth="2"] { display: none; }
   .pforest__row { bottom: -90px; min-height: 520px; }
   .prof__lantern .book { --w: 74px; --t: 5px; }
