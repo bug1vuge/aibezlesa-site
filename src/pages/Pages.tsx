@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
-import { BundleCard, Catalog } from "../components/Catalog";
+import { useParams, useSearchParams } from "react-router";
+import { SmoothLink as Link, useGo } from "../lib/navigation";
 import { ProductBody } from "../components/ProductModal";
 import { useShop } from "../components/Shop";
-import { BUNDLES, GUIDES, guideById } from "../data/catalog";
+import { guideById } from "../data/catalog";
 import { ApiError, BOT_URL, getOrder, savedOrders, saveOrder, type OrderInfo } from "../lib/api";
 import { Split } from "../lib/motion";
 import "./pages.css";
@@ -26,18 +26,11 @@ export function PageShell({ title, lead, children, narrow = false }: { title: st
   );
 }
 
-/* ---------- каталог ---------- */
-export function CatalogPage() {
-  useTitle("Каталог гайдов — ИИ без тёмного леса");
-  return (
-    <PageShell title="Каталог гайдов" lead={<p>{GUIDES.length} гайдов и {BUNDLES.length} набора. Первая глава каждого гайда — бесплатно, обновления — навсегда.</p>}>
-      <Catalog />
-      <section className="page__bundles" aria-labelledby="pb-title">
-        <h2 id="pb-title">Наборы</h2>
-        <div className="page__bundle-grid">{BUNDLES.map(b => <BundleCard key={b.id} b={b} />)}</div>
-      </section>
-    </PageShell>
-  );
+/* ---------- старый адрес каталога: каталог теперь на главной ---------- */
+export function CatalogRedirect() {
+  const go = useGo();
+  useEffect(() => { go("/#catalog"); }, [go]);
+  return <main id="main" className="page-loading" data-theme="light" />;
 }
 
 /* ---------- страница гайда ---------- */
@@ -50,7 +43,7 @@ export function GuidePage() {
   return (
     <main id="main" className="page" data-theme="light">
       <div className="wrap">
-        <p className="page__crumbs"><Link to="/catalog/">Каталог</Link></p>
+        <p className="page__crumbs"><Link to="/#catalog">Каталог</Link></p>
         <ProductBody id={g.id} onBuy={() => openCheckout(g.id)} />
       </div>
     </main>
@@ -140,7 +133,7 @@ function OrderStatus({ info, waited }: { info: OrderInfo; waited: number }) {
   if (info.status === "canceled" && waited > 3) return (
     <div className="order__fail">
       <p className="notice notice--calm">Оплата не прошла или была отменена. Деньги не списаны. Можно попробовать ещё раз.</p>
-      <Link to="/catalog/" className="btn">Вернуться в каталог</Link>
+      <Link to="/#catalog" className="btn">Вернуться в каталог</Link>
     </div>
   );
   return <Waiting text={waited > 40
@@ -164,7 +157,7 @@ function MyOrders() {
       {list.length === 0 ? (
         <div className="order__empty">
           <p>Здесь пока пусто. Выберите гайд и начните с бесплатной главы.</p>
-          <Link to="/catalog/" className="btn">Открыть каталог</Link>
+          <Link to="/#catalog" className="btn">Открыть каталог</Link>
         </div>
       ) : (
         <ul className="orders">
@@ -186,7 +179,7 @@ export function NotFound() {
     <PageShell narrow title="Тропинка оборвалась" lead={<p>Такой страницы нет. Возможно, ссылка устарела.</p>}>
       <div className="order__empty">
         <Link to="/" className="btn">На главную</Link>
-        <Link to="/catalog/" className="btn btn--ghost">Каталог гайдов</Link>
+        <Link to="/#catalog" className="btn btn--ghost">Каталог гайдов</Link>
       </div>
     </PageShell>
   );

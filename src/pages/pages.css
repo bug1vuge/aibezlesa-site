@@ -8,9 +8,6 @@
 .page__crumbs a { color: var(--mute); text-decoration: none; }
 .page__crumbs a::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 10px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
 .page__crumbs a:hover { color: var(--ink); }
-.page__bundles { margin-top: 90px; }
-.page__bundles h2 { margin-bottom: 28px; }
-.page__bundle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
 
 /* заказ */
 .order { display: grid; gap: 18px; }

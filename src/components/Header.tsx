@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { NavLink, useLocation } from "react-router";
+import { SmoothLink, useGo } from "../lib/navigation";
 import { savedOrders } from "../lib/api";
 import { useScroll } from "../lib/motion";
 import "./header.css";
@@ -17,7 +18,7 @@ export function Logo() {
 }
 
 const NAV = [
-  { to: "/catalog/", label: "Каталог" },
+  { to: "/#catalog", label: "Каталог" },
   { to: "/#inside", label: "Что внутри" },
   { to: "/#updates", label: "Обновления" },
   { to: "/#faq", label: "Вопросы" },
@@ -30,6 +31,7 @@ export function Header() {
   const [hasOrders, setHasOrders] = useState(false);
   const { pathname, hash } = useLocation();
   const { lock } = useScroll();
+  const go = useGo();
 
   useEffect(() => { setMenu(false); setHasOrders(savedOrders().length > 0); }, [pathname, hash]);
   useEffect(() => { if (!menu) return; lock(true); return () => lock(false); }, [menu, lock]);
@@ -56,14 +58,14 @@ export function Header() {
   return (
     <header className={`hdr${dark ? " hdr--dark" : ""}${scrolled ? " hdr--scrolled" : ""}${menu ? " hdr--open" : ""}`}>
       <div className="hdr__in">
-        <Link to="/" className="hdr__logo" aria-label="ИИ без тёмного леса, на главную"><Logo /></Link>
+        <SmoothLink to="/" className="hdr__logo" aria-label="ИИ без тёмного леса, на главную"><Logo /></SmoothLink>
         <nav className="hdr__nav" aria-label="Основное меню">
           {NAV.map(n => n.to.startsWith("/#")
-            ? <Link key={n.to} to={n.to}>{n.label}</Link>
-            : <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
-          {hasOrders && <NavLink to="/order/">Мои покупки</NavLink>}
+            ? <SmoothLink key={n.to} to={n.to}>{n.label}</SmoothLink>
+            : <NavLink key={n.to} to={n.to} onClick={e => { e.preventDefault(); go(n.to); }}>{n.label}</NavLink>)}
+          {hasOrders && <NavLink to="/order/" onClick={e => { e.preventDefault(); go("/order/"); }}>Мои покупки</NavLink>}
         </nav>
-        <Link to="/catalog/" className="btn btn--sm hdr__cta">Выбрать гайд</Link>
+        <SmoothLink to="/#catalog" className="btn btn--sm hdr__cta">Выбрать гайд</SmoothLink>
         <button className="hdr__burger" type="button" aria-expanded={menu} aria-controls="mobile-menu"
                 aria-label={menu ? "Закрыть меню" : "Открыть меню"} onClick={() => setMenu(m => !m)}>
           <span /><span />
@@ -71,10 +73,10 @@ export function Header() {
       </div>
       <div className="hdr__mobile" id="mobile-menu" hidden={!menu}>
         <nav aria-label="Меню">
-          {NAV.map(n => <Link key={n.to} to={n.to}>{n.label}</Link>)}
-          {hasOrders && <Link to="/order/">Мои покупки</Link>}
+          {NAV.map(n => <SmoothLink key={n.to} to={n.to} onClick={() => setMenu(false)}>{n.label}</SmoothLink>)}
+          {hasOrders && <SmoothLink to="/order/" onClick={() => setMenu(false)}>Мои покупки</SmoothLink>}
         </nav>
-        <Link to="/catalog/" className="btn btn--block">Выбрать гайд</Link>
+        <SmoothLink to="/#catalog" className="btn btn--block" onClick={() => setMenu(false)}>Выбрать гайд</SmoothLink>
       </div>
     </header>
   );

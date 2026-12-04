@@ -6,24 +6,20 @@ import { ShopProvider } from "./components/Shop";
 import Home from "./home/Home";
 
 // страницы, кроме главной, загружаются по требованию
-const CatalogPage = lazy(() => import("./pages/Pages").then(m => ({ default: m.CatalogPage })));
+const CatalogRedirect = lazy(() => import("./pages/Pages").then(m => ({ default: m.CatalogRedirect })));
 const GuidePage = lazy(() => import("./pages/Pages").then(m => ({ default: m.GuidePage })));
 const OrderPage = lazy(() => import("./pages/Pages").then(m => ({ default: m.OrderPage })));
 const NotFound = lazy(() => import("./pages/Pages").then(m => ({ default: m.NotFound })));
 const OfferPage = lazy(() => import("./pages/Legal").then(m => ({ default: m.OfferPage })));
 const PrivacyPage = lazy(() => import("./pages/Legal").then(m => ({ default: m.PrivacyPage })));
-import { ScrollTrigger, SmoothScroll, useScroll } from "./lib/motion";
+import { SmoothScroll } from "./lib/motion";
+import { NavigationProvider } from "./lib/navigation";
 
-/** Смена страницы: наверх (кроме ссылок на раздел главной) и пересчёт сцен */
+/** Смена страницы: заголовок (прокрутку к месту и пересчёт сцен делает NavigationProvider) */
 function RouteEffects() {
-  const { pathname, hash } = useLocation();
-  const { to } = useScroll();
+  const { pathname } = useLocation();
   useEffect(() => {
-    if (!hash) to(0, { immediate: true });
     if (pathname === "/") document.title = "ИИ без тёмного леса — гайды по нейросетям";
-    const t = window.setTimeout(() => ScrollTrigger.refresh(), 200);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   return null;
 }
@@ -32,6 +28,7 @@ export default function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <SmoothScroll>
+        <NavigationProvider>
         <ShopProvider>
           <a className="skip" href="#main">Перейти к содержанию</a>
           <RouteEffects />
@@ -39,7 +36,7 @@ export default function App() {
           <Suspense fallback={<main id="main" className="page-loading" data-theme="light" />}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/catalog/" element={<CatalogPage />} />
+            <Route path="/catalog/" element={<CatalogRedirect />} />
             <Route path="/guides/:id/" element={<GuidePage />} />
             <Route path="/order/" element={<OrderPage />} />
             <Route path="/offer/" element={<OfferPage />} />
@@ -49,6 +46,7 @@ export default function App() {
           </Suspense>
           <Footer />
         </ShopProvider>
+        </NavigationProvider>
       </SmoothScroll>
     </BrowserRouter>
   );

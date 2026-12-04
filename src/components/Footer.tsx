@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { SmoothLink as Link } from "../lib/navigation";
 import { BOT_URL } from "../lib/api";
 import { SELLER } from "../data/seller";
 import { Logo } from "./Header";
@@ -13,7 +13,7 @@ export function Footer() {
           <p>Гайды о нейросетях, которые экономят часы, а не добавляют вкладок в браузере.</p>
         </div>
         <nav className="ftr__nav" aria-label="Разделы">
-          <Link to="/catalog/">Каталог</Link>
+          <Link to="/#catalog">Каталог</Link>
           <Link to="/#bundles">Наборы</Link>
           <Link to="/order/">Мои покупки</Link>
           <a href={BOT_URL} target="_blank" rel="noopener noreferrer">Telegram-бот</a>
