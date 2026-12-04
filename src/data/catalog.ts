@@ -22,20 +22,20 @@ export type Group = "start" | "niche" | "build";
  * по data/products.json. Меняя цену, поменяйте её и там.
  */
 const META: Record<string, { price: number; group: Group; short: string; audience?: string }> = {
-  main: { price: 990, group: "start", short: "Нейросети и ИИ-агенты для любой работы", audience: "Всем, кто начинает" },
-  sites: { price: 1490, group: "build", short: "Лендинг, портфолио, магазин и сайты с анимацией" },
-  bots: { price: 1490, group: "build", short: "От бота-визитки до оплаты, нейросети и Mini App" },
-  sellers: { price: 690, group: "niche", short: "Карточки, фото и отзывы на маркетплейсах", audience: "Селлерам" },
-  smm: { price: 690, group: "niche", short: "Контент-план, посты, визуал и аналитика", audience: "SMM-специалистам" },
-  marketing: { price: 690, group: "niche", short: "Исследования, офферы, реклама и отчёты", audience: "Маркетологам" },
-  experts: { price: 690, group: "niche", short: "Контент, продукты и запуски для экспертов", audience: "Экспертам и блогерам" },
-  teachers: { price: 690, group: "niche", short: "Уроки, задания, проверка и родители", audience: "Педагогам и репетиторам" },
-  smallbiz: { price: 690, group: "niche", short: "Клиенты, тексты, записи и учёт", audience: "Малому бизнесу" },
-  sales: { price: 690, group: "niche", short: "Подготовка, письма, звонки и CRM", audience: "Продажникам" },
-  hr: { price: 690, group: "niche", short: "Вакансии, скрининг, интервью и адаптация", audience: "HR и рекрутерам" },
-  designers: { price: 690, group: "niche", short: "Мудборды, генерация, макеты и презентации", audience: "Дизайнерам" },
-  video: { price: 690, group: "niche", short: "Сценарии, съёмка, монтаж и упаковка", audience: "Видеомейкерам" },
-  realty: { price: 690, group: "niche", short: "Объявления, фото, клиенты и сделки", audience: "Риелторам" },
+  main: { price: 1490, group: "start", short: "Нейросети и ИИ-агенты для любой работы", audience: "Всем, кто начинает" },
+  sites: { price: 2490, group: "build", short: "Лендинг, портфолио, магазин и сайты с анимацией" },
+  bots: { price: 2490, group: "build", short: "От бота-визитки до оплаты, нейросети и Mini App" },
+  sellers: { price: 990, group: "niche", short: "Карточки, фото и отзывы на маркетплейсах", audience: "Селлерам" },
+  smm: { price: 990, group: "niche", short: "Контент-план, посты, визуал и аналитика", audience: "SMM-специалистам" },
+  marketing: { price: 990, group: "niche", short: "Исследования, офферы, реклама и отчёты", audience: "Маркетологам" },
+  experts: { price: 990, group: "niche", short: "Контент, продукты и запуски для экспертов", audience: "Экспертам и блогерам" },
+  teachers: { price: 990, group: "niche", short: "Уроки, задания, проверка и родители", audience: "Педагогам и репетиторам" },
+  smallbiz: { price: 990, group: "niche", short: "Клиенты, тексты, записи и учёт", audience: "Малому бизнесу" },
+  sales: { price: 990, group: "niche", short: "Подготовка, письма, звонки и CRM", audience: "Продажникам" },
+  hr: { price: 990, group: "niche", short: "Вакансии, скрининг, интервью и адаптация", audience: "HR и рекрутерам" },
+  designers: { price: 990, group: "niche", short: "Мудборды, генерация, макеты и презентации", audience: "Дизайнерам" },
+  video: { price: 990, group: "niche", short: "Сценарии, съёмка, монтаж и упаковка", audience: "Видеомейкерам" },
+  realty: { price: 990, group: "niche", short: "Объявления, фото, клиенты и сделки", audience: "Риелторам" },
 };
 
 export interface Product extends Guide { price: number; group: Group; short: string; audience?: string }
@@ -59,11 +59,11 @@ export interface Bundle {
 }
 
 export const BUNDLES: Bundle[] = [
-  { id: "start", title: "Старт", price: 1290, items: ["main"], choose: "niche",
+  { id: "start", title: "Старт", price: 1990, items: ["main"], choose: "niche",
     text: "Основной гайд и методичка для вашей профессии" },
-  { id: "builder", title: "Создатель", price: 2290, items: ["sites", "bots"],
+  { id: "builder", title: "Создатель", price: 3990, items: ["sites", "bots"],
     text: "Сайты и Telegram-боты: от первого проекта до оплаты" },
-  { id: "all", title: "Всё включено", price: 3990, items: GUIDES.map(g => g.id),
+  { id: "all", title: "Всё включено", price: 6990, items: GUIDES.map(g => g.id),
     text: "Все 14 гайдов и каждый будущий выпуск серии" },
 ];
 
