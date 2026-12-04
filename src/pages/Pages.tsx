@@ -136,6 +136,14 @@ function OrderStatus({ info, waited }: { info: OrderInfo; waited: number }) {
       <Link to="/#catalog" className="btn">Вернуться в каталог</Link>
     </div>
   );
+  // покупатель вернулся, не закончив оплату: даём продолжить с того же места
+  const payUrl = info.status === "pending" && info.pay_url?.startsWith("https://") ? info.pay_url : null;
+  if (payUrl && waited > 5) return (
+    <div className="order__fail">
+      <Waiting text="Оплата пока не завершена. Если вы закрыли страницу оплаты, вернитесь к ней: заказ сохранён, цена та же. Если уже оплатили, страница обновится сама." />
+      <a className="btn" href={payUrl}>Вернуться к оплате</a>
+    </div>
+  );
   return <Waiting text={waited > 40
     ? "Платёжная система ещё не подтвердила оплату. Если вы оплатили, страница обновится сама, а файлы появятся здесь. Можно закрыть её и вернуться позже через «Мои покупки»."
     : "Обычно это несколько секунд. Страница обновится сама."} />;
