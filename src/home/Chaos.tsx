@@ -44,7 +44,7 @@ export function Chaos() {
     }
     const tl = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: el, start: "top top", end: "+=170%", scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: el, start: "top top", end: "+=170%", scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 2 },
     });
     tl.to(q(".chaos__chip[data-noise]"), { opacity: 0, scale: 0.6, filter: "blur(8px)", duration: 0.35, stagger: 0.02 }, 0.05)
       .to(chips, {

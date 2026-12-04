@@ -107,23 +107,63 @@ export const ForestGlow = memo(function ForestGlow() {
   );
 });
 
+/**
+ * Каждая половина — отдельный SVG шириной в пол-экрана (вдвое меньше памяти видеокарты, чем
+ * полноэкранные слои). Масштаб и привязка те же, что у целой сцены с xMidYMax slice.
+ * Слой: .forest-layer (сцена на скролле: масштаб) → .forest-rise (появление при загрузке) → половины.
+ */
 export const ForestLayers = memo(function ForestLayers({ seed = 3, density = 1 }: { seed?: number; density?: number }) {
   const layers = useMemo(() => buildLayers(seed, density), [seed, density]);
   return (
     <>
       {layers.map(l => (
         <div className="forest-layer" data-depth={l.depth} key={l.depth} aria-hidden>
-          {/* туман между слоями: светлее у дальних */}
-          <div className="forest-fog" style={{ opacity: 0.55 - l.depth * 0.08 }} />
-          <svg className="forest-half forest-half--l" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
-            <path d={l.left} fill={l.color} />
-          </svg>
-          <svg className="forest-half forest-half--r" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
-            <path d={l.right} fill={l.color} />
-          </svg>
+          <div className="forest-rise">
+            <svg className="forest-half forest-half--l" viewBox={`0 0 ${MID} ${H}`} preserveAspectRatio="xMaxYMax slice">
+              <path d={l.left} fill={l.color} />
+            </svg>
+            <svg className="forest-half forest-half--r" viewBox={`${MID} 0 ${MID} ${H}`} preserveAspectRatio="xMinYMax slice">
+              <path d={l.right} fill={l.color} />
+            </svg>
+          </div>
         </div>
       ))}
     </>
+  );
+});
+
+/** Опушка для финала: невысокая линия леса во всю ширину с просекой посередине */
+export const TreeLine = memo(function TreeLine({ seed = 11 }: { seed?: number }) {
+  const TH = 460;
+  const rows = useMemo(() => {
+    const cfg = [
+      { color: "#5a4fa6", base: 300, h: [70, 120], w: [40, 60], gap: 60, step: [20, 30] },
+      { color: "#3b3486", base: 350, h: [120, 190], w: [60, 90], gap: 110, step: [32, 48] },
+      { color: "#262463", base: 410, h: [180, 270], w: [90, 130], gap: 170, step: [50, 74] },
+      { color: "#151640", base: 470, h: [260, 380], w: [130, 180], gap: 240, step: [80, 120] },
+    ];
+    return cfg.map((L, depth) => {
+      const r = rng(seed + depth * 37);
+      const span = (a: number[]) => a[0]! + r() * (a[1]! - a[0]!);
+      let d = "";
+      for (let x = -L.w[1]!; x < W + L.w[1]!; x += span(L.step)) {
+        if (Math.abs(x - MID) < L.gap * (0.85 + r() * 0.3)) continue;
+        d += fir(x, L.base + r() * 20, span(L.h), span(L.w), r);
+      }
+      return { d, color: L.color, depth };
+    });
+  }, [seed]);
+  return (
+    <svg className="treeline" viewBox={`0 0 ${W} ${TH}`} preserveAspectRatio="xMidYMax slice" aria-hidden>
+      <defs>
+        <linearGradient id="tl-trail" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe1c4" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#ff9a6b" stopOpacity="0.4" />
+        </linearGradient>
+      </defs>
+      {rows.map(row => <path key={row.depth} className="treeline__row" data-depth={row.depth} d={row.d} fill={row.color} />)}
+      <path d={`M${MID - 10},300 L${MID + 10},300 L${MID + 260},${TH} L${MID - 260},${TH}Z`} fill="url(#tl-trail)" opacity="0.55" />
+    </svg>
   );
 });
 

@@ -1,9 +1,9 @@
 import { useRef } from "react";
-import { Link } from "react-router";
+import { SmoothLink as Link } from "../lib/navigation";
 import { ForestGlow, ForestLayers, ForestSky, Fireflies } from "../components/Forest";
 import { Book } from "../components/Book";
 import { freeOf } from "../data/catalog";
-import { gsap, prefersReduced, Split, useGSAP } from "../lib/motion";
+import { gsap, prefersReduced, ScrollTrigger, useGSAP } from "../lib/motion";
 
 /**
  * Первый экран — ночной лес. Пока посетитель прокручивает, сцена стоит на месте:
@@ -12,23 +12,41 @@ import { gsap, prefersReduced, Split, useGSAP } from "../lib/motion";
 export function Hero() {
   const root = useRef<HTMLElement>(null);
 
-  useGSAP(() => {
+  useGSAP((_, contextSafe) => {
     const el = root.current;
     if (!el) return;
     const q = gsap.utils.selector(el);
-    if (prefersReduced()) return;   // статичный лес с текстом, без сцены
-    // появление при загрузке: один выразительный момент
-    const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
-    intro.from(q(".forest-layer"), { yPercent: 12, opacity: 0, duration: 1.8, stagger: { each: 0.08, from: "end" } }, 0)
-      .from(q(".forest-glow"), { opacity: 0, scale: 0.7, duration: 2.2 }, 0.2)
-      .from(q(".hero__lead, .hero__actions"), { y: 30, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.7);
+    if (prefersReduced()) {
+      el.classList.add("is-ready");
+      requestAnimationFrame(() => window.dispatchEvent(new Event("scenes:ready")));
+      return;
+    }   // статичный лес с текстом, без сцены
 
+    // Сцена стартует, когда загружены шрифты и браузер отрисовал первый кадр: иначе заголовок
+    // меняет размер посреди анимации, а закреплённая сцена пересчитывается рывком.
+    const start = contextSafe!(() => {
+      el.classList.add("is-ready");
+      const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
+      // вступление анимирует внутренние обёртки, а сцена на скролле — внешние: они не мешают друг другу
+      intro.fromTo(q(".forest-rise"), { yPercent: 14 }, { yPercent: 0, duration: 2, stagger: { each: 0.07, from: "end" } }, 0)
+        .fromTo(q(".forest-glow"), { opacity: 0 }, { opacity: 1, duration: 2.4, ease: "power2.out" }, 0.1)
+        .fromTo(q(".hero__title .split-line > span"), { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.06 }, 0.35)
+        .fromTo(q(".hero__lead, .hero__actions"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.1 }, 0.75);
+      buildScroll();
+    });
+    let started = false;
+    const go = () => { if (started) return; started = true; requestAnimationFrame(() => requestAnimationFrame(start)); };
+    document.fonts.ready.then(go);
+    const fallback = window.setTimeout(go, 1500);
+
+    const buildScroll = () => {
+      window.clearTimeout(fallback);
     const mm = gsap.matchMedia();
     mm.add({ desktop: "(min-width: 721px)", mobile: "(max-width: 720px)" }, ctx => {
       const mobile = ctx.conditions?.mobile;
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: el, start: "top top", end: mobile ? "+=140%" : "+=210%", scrub: 0.8, pin: true, anticipatePin: 1 },
+        scrollTrigger: { trigger: el, start: "top top", end: mobile ? "+=140%" : "+=210%", scrub: 0.8, pin: true, anticipatePin: 1, refreshPriority: 3 },
       });
       // лес расступается: ближние слои — сильнее, дальние — едва заметно
       q(".forest-layer").forEach((layer, i) => {
@@ -36,8 +54,7 @@ export function Hero() {
         const shift = 6 + depth * depth * (mobile ? 70 : 62);
         tl.to(layer.querySelector(".forest-half--l"), { xPercent: -shift, duration: 1 }, 0)
           .to(layer.querySelector(".forest-half--r"), { xPercent: shift, duration: 1 }, 0)
-          .to(layer, { scale: 1 + depth * 0.35, yPercent: depth * 6, duration: 1 }, 0)
-          .to(layer.querySelector(".forest-fog"), { opacity: 0, duration: 0.7 }, 0);
+          .to(layer, { scale: 1 + depth * 0.35, yPercent: depth * 6, duration: 1 }, 0);
       });
       tl.to(q(".forest-glow"), { scale: 1.9, duration: 1 }, 0)
         .to(q(".hero__dawn"), { opacity: 1, duration: 0.9 }, 0.1)
@@ -47,6 +64,12 @@ export function Hero() {
           { yPercent: 0, scale: 1, rotateX: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.3)
         .fromTo(q(".hero__outro"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.62);
     });
+      // сцена первого экрана создаётся позже остальных (после шрифтов) — упорядочиваем пересчёт сверху вниз
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+      window.dispatchEvent(new Event("scenes:ready"));
+    };
+    return () => window.clearTimeout(fallback);
   }, { scope: root });
 
   return (
@@ -55,6 +78,7 @@ export function Hero() {
         <ForestSky />
         <div className="hero__dawn" aria-hidden />
         <ForestGlow />
+        <div className="hero__haze" aria-hidden />
         <ForestLayers />
         <Fireflies />
         <div className="hero__book" aria-hidden>
@@ -62,13 +86,19 @@ export function Hero() {
         </div>
 
         <div className="wrap hero__copy">
-          <Split as="h1" className="hero__title" text={"ИИ без\nтёмного леса"} immediate delay={0.35} />
+          <h1 className="hero__title" aria-label="ИИ без тёмного леса">
+            {["ИИ без", "тёмного леса"].map(line => (
+              <span key={line} style={{ display: "block" }} aria-hidden>
+                {line.split(" ").map(w => <span className="split-line" key={w} style={{ display: "inline-block", marginRight: "0.24em" }}><span>{w}</span></span>)}
+              </span>
+            ))}
+          </h1>
           <p className="hero__lead">
             Гайды, после которых нейросети экономят вам часы, а не съедают их. Схемы, готовые промпты
             и сценарии «было → стало» для работы, профессии и своих проектов.
           </p>
           <div className="hero__actions">
-            <Link to="/catalog/" className="btn">Выбрать гайд</Link>
+            <Link to="/#catalog" className="btn">Выбрать гайд</Link>
             <a className="btn btn--ghost" href={freeOf("main")} download="ИИ без тёмного леса — бесплатная глава.pdf">
               Первая глава бесплатно
             </a>

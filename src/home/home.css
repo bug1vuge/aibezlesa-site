@@ -1,9 +1,15 @@
 /* ================= лес ================= */
-.forest-sky, .forest-glow, .forest-layer, .forest-half { position: absolute; inset: 0; width: 100%; height: 100%; }
+.forest-sky, .forest-glow, .forest-layer, .forest-rise { position: absolute; inset: 0; width: 100%; height: 100%; }
 .forest-layer { transform-origin: 50% 78%; will-change: transform; }
-.forest-half { will-change: transform; }
-.forest-fog { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: linear-gradient(to top, rgba(124, 110, 210, 0.38), rgba(124, 110, 210, 0)); pointer-events: none; }
-.forest-glow { transform-origin: 50% 66%; mix-blend-mode: screen; }
+.forest-rise { will-change: transform; }
+.forest-half { position: absolute; top: 0; height: 100%; width: 50%; will-change: transform; }
+.forest-half--l { left: 0; }
+.forest-half--r { left: 50%; }
+/* дымка между слоями: одна на всю сцену вместо отдельной на каждый слой */
+.hero__haze { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; pointer-events: none; background: linear-gradient(to top, rgba(110, 96, 200, 0.28), rgba(110, 96, 200, 0)); }
+.forest-glow { transform-origin: 50% 66%; }
+/* до старта сцены (шрифты, первый кадр) лес и текст скрыты — без рывков при загрузке */
+.hero:not(.is-ready) .forest-layer, .hero:not(.is-ready) .forest-glow, .hero:not(.is-ready) .hero__copy { visibility: hidden; }
 
 .fireflies { position: absolute; inset: 0; pointer-events: none; }
 .fireflies i { position: absolute; border-radius: 50%; background: #ffe6c8; box-shadow: 0 0 10px 3px rgba(255, 190, 140, 0.65); animation: firefly 14s ease-in-out infinite alternate; opacity: 0; }
@@ -123,10 +129,9 @@
 .faq__item.is-open .faq__a { grid-template-rows: 1fr; }
 
 /* ================= финал ================= */
-.finale { position: relative; overflow: hidden; color: #fff; background: radial-gradient(110% 80% at 50% 110%, #ffd2ae 0%, #ff9a6b 22%, #f26b5b 40%, #6c5ce7 72%, #2b2c78 100%); padding: clamp(110px, 14vw, 190px) 0 clamp(200px, 24vw, 340px); }
-.finale__trees { position: absolute; left: 0; right: 0; bottom: 0; height: 48%; }
-.finale__trees .forest-fog { display: none; }
-.finale__trees .forest-layer { opacity: 0.95; }
+.finale { position: relative; overflow: hidden; color: #fff; background: radial-gradient(110% 80% at 50% 110%, #ffd2ae 0%, #ff9a6b 22%, #f26b5b 40%, #6c5ce7 72%, #2b2c78 100%); padding: clamp(110px, 14vw, 190px) 0 clamp(230px, 28vw, 420px); }
+.finale__trees { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(200px, 28vw, 440px); }
+.treeline { width: 100%; height: 100%; overflow: visible; }
 .finale__in { position: relative; z-index: 2; text-align: center; display: grid; justify-items: center; }
 .finale__title { font-size: clamp(36px, 6.4vw, 92px); letter-spacing: -0.04em; margin-bottom: 24px; }
 .finale__in > p { max-width: 50ch; color: rgba(255, 255, 255, 0.88); font-size: 18px; }
@@ -160,4 +165,25 @@
   .upd__versions { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
   .faq__a p { padding-right: 0; }
+}
+
+/* ================= параллакс: методички для профессий ================= */
+.prof { position: relative; overflow: hidden; min-height: 118svh; display: grid; place-items: center; padding: 140px 0; background: radial-gradient(70% 60% at 50% 50%, #ffffff 0%, var(--paper) 55%, #e8e6f6 100%); }
+.prof__field { position: absolute; inset: -6% 0; pointer-events: none; }
+.prof__item { position: absolute; width: 150px; translate: -50% 0; }
+.prof__mouse, .prof__float { will-change: transform; }
+.prof__item .book { --w: 150px; --t: 10px; }
+.prof__in { position: relative; z-index: 5; display: grid; justify-items: center; text-align: center; }
+.prof__title { font-size: clamp(34px, 5.4vw, 76px); letter-spacing: -0.035em; max-width: 14ch; text-wrap: balance; margin-bottom: 22px; }
+.prof__lead { max-width: 46ch; color: var(--mute); font-size: 18px; margin-bottom: 30px; }
+.prof__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
+.prof__chip { border: 0; min-height: 44px; padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1.5px var(--line), 0 10px 30px -20px rgba(20, 22, 58, 0.5); font-size: 15px; font-weight: 550; cursor: pointer; transition: background 0.25s var(--ease), color 0.25s, box-shadow 0.25s; }
+.prof__chip:hover { background: var(--ink); color: #fff; box-shadow: none; }
+
+@media (max-width: 720px) {
+  .prof { min-height: 0; padding: 120px 0; }
+  .prof__item { width: 96px; }
+  .prof__item .book { --w: 96px; --t: 7px; }
+  .prof__item:nth-child(n + 7) { display: none; }
+  .prof__lead { font-size: 16px; }
 }

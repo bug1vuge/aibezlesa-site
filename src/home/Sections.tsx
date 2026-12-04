@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
+import { SmoothLink as Link } from "../lib/navigation";
 import { BundleCard, Catalog } from "../components/Catalog";
-import { ForestLayers } from "../components/Forest";
+import { TreeLine } from "../components/Forest";
 import { BUNDLES, freeOf, GUIDES, pageOf } from "../data/catalog";
 import { BOT_URL } from "../lib/api";
 import { gsap, prefersReduced, Split, useGSAP, useReveal } from "../lib/motion";
@@ -29,7 +29,7 @@ export function Inside() {
     mm.add("(min-width: 721px)", () => {
       const dist = () => track.scrollWidth - window.innerWidth + 80;
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist()}`, scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist()}`, scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1 },
       });
       tl.to(track, { x: () => -dist(), ease: "none" });
       // страницы слегка «дышат» при движении ленты
@@ -48,7 +48,7 @@ export function Inside() {
         <div className="inside__intro">
           <Split as="h2" text={"Откройте\nлюбую страницу"} className="inside__title" />
           <p>Каждый гайд — это сначала схема, потом готовый промпт, потом проверка результата. Эти страницы из бесплатных первых глав.</p>
-          <Link to="/catalog/" className="btn btn--light">Смотреть каталог</Link>
+          <Link to="/#catalog" className="btn btn--light">Смотреть каталог</Link>
         </div>
         {SHOWCASE.map((s, i) => (
           <figure className={`inside__page${s.note ? " has-note" : ""}`} key={s.img} data-r={((i % 2 ? 1 : -1) * (2 + (i % 3))).toString()}>
@@ -235,19 +235,22 @@ export function Finale() {
   useGSAP(() => {
     const el = root.current;
     if (!el || prefersReduced()) return;
-    gsap.from(el.querySelectorAll(".forest-layer"), {
-      yPercent: 30, ease: "none", stagger: 0.05,
-      scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true },
+    // опушка поднимается рядами: дальние деревья медленнее, ближние быстрее
+    el.querySelectorAll<SVGPathElement>(".treeline__row").forEach(row => {
+      const depth = Number(row.dataset.depth);
+      gsap.fromTo(row, { y: 40 + depth * 45 }, {
+        y: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true },
+      });
     });
   }, { scope: root });
   return (
     <section className="finale" ref={root} data-theme="dark" aria-label="Начать">
-      <div className="finale__trees" aria-hidden><ForestLayers seed={11} density={0.8} /></div>
+      <div className="finale__trees" aria-hidden><TreeLine /></div>
       <div className="wrap finale__in">
         <Split as="h2" text={"Выход из леса\nближе, чем кажется"} className="finale__title" />
         <p>Начните с бесплатной главы. Через 15 минут у вас будет первый результат, а не ещё одна вкладка «почитать потом».</p>
         <div className="finale__actions">
-          <Link to="/catalog/" className="btn">Выбрать гайд</Link>
+          <Link to="/#catalog" className="btn">Выбрать гайд</Link>
           <a className="btn btn--ghost" href={freeOf("main")} download="ИИ без тёмного леса — бесплатная глава.pdf">Скачать первую главу</a>
         </div>
         <p className="finale__count">{GUIDES.length} гайдов, {GUIDES.reduce((s, g) => s + g.pages, 0)} страниц, все обновления бесплатно</p>
