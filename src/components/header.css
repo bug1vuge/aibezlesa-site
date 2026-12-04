@@ -67,3 +67,8 @@
   .hdr__mobile nav { display: grid; gap: 6px; }
   .hdr__mobile nav a { font-family: var(--display); font-size: 30px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; padding: 8px 0; }
 }
+
+@media (max-width: 420px) {
+  .logo { font-size: 13px; gap: 8px; white-space: nowrap; }
+  .logo svg { width: 26px; height: 26px; }
+}

@@ -36,7 +36,7 @@ export function Chaos() {
     };
     q<HTMLElement>(".chaos__chip").forEach(c => gsap.set(c, { rotation: Number(c.dataset.rot ?? 0) }));
     // на телефоне и при «уменьшить движение» — сразу готовая карта, без закрепления экрана
-    if (prefersReduced() || window.matchMedia("(max-width: 720px)").matches) {
+    if (prefersReduced() || window.matchMedia("(max-width: 720px), (max-height: 640px)").matches) {
       el.classList.add("is-ordered");
       if (!prefersReduced()) gsap.from(q(".chaos__slot"), { opacity: 0, y: 16, duration: 0.6, ease: "expo.out", stagger: 0.03,
         scrollTrigger: { trigger: field, start: "top 85%" } });

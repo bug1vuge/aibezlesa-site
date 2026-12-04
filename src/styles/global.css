@@ -98,7 +98,7 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.2; letter-spacing: -0.0
 .btn--ink { --bg: var(--ink); --fg: #fff; }
 .btn--ink:hover { --bg: #2a2d5c; }
 .btn--sm { min-height: 42px; padding: 0 18px; font-size: 15px; }
-.btn--block { width: 100%; }
+.btn--block { width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding-block: 10px; }
 .btn .price { font-family: var(--display); font-weight: 600; font-size: 0.95em; letter-spacing: -0.01em; }
 
 .link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -169,3 +169,15 @@ h3 { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.2; letter-spacing: -0.0
 
 /* шторка для переходов между страницами и дальними разделами */
 .curtain { position: fixed; inset: 0; z-index: 90; visibility: hidden; opacity: 0; pointer-events: none; background: radial-gradient(90% 70% at 50% 80%, #2b2c78 0%, var(--night) 70%); }
+
+/* большие мониторы: шире сетка и чуть крупнее текст, чтобы страница не терялась посередине */
+@media (min-width: 1800px) {
+  :root { --max: 1600px; }
+  body { font-size: 18px; }
+}
+
+/* узкие телефоны: длинные подписи кнопок переносятся, а не растягивают страницу */
+@media (max-width: 420px) {
+  .btn { white-space: normal; text-align: center; line-height: 1.2; padding-block: 10px; }
+  h1, h2, h3 { hyphens: auto; overflow-wrap: break-word; }
+}

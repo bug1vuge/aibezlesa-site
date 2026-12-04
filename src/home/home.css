@@ -101,7 +101,7 @@
 .phone__chat { display: grid; gap: 10px; padding: 18px 14px 26px; border-radius: 30px; background: #dfe4ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 8l5 8h-3l4 6H14l4-6h-3z' fill='%23c9cfe0'/%3E%3C/svg%3E"); min-height: 360px; align-content: end; }
 .phone__msg { margin: 0; max-width: 88%; padding: 10px 13px; border-radius: 16px 16px 16px 4px; background: #fff; font-size: 14px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08); }
 .phone__file { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.phone__pdf { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--dawn); color: #fff; font-size: 11px; font-weight: 700; }
+.phone__pdf { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--dawn); color: #fff; font-size: 12px; font-weight: 700; }
 
 /* ================= шаги ================= */
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; counter-reset: s; }
@@ -142,10 +142,15 @@
 
 /* ================= адаптив ================= */
 @media (max-width: 1100px) {
-  .chaos__in { grid-template-columns: 1fr; padding-top: 100px; }
-  .chaos__field { min-height: 440px; }
+  .chaos__in { grid-template-columns: minmax(240px, 0.75fr) 1.6fr; gap: 28px; }
+  .chaos__map { gap: 10px; }
+  .chaos__slot, .chaos__chip { font-size: 13px; padding: 7px 11px; }
   .upd__in { grid-template-columns: 1fr; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .chaos__in { grid-template-columns: 1fr; padding-top: 100px; }
+  .chaos__field { min-height: 440px; }
 }
 @media (max-width: 860px) {
   .block__head { grid-template-columns: 1fr; }

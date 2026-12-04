@@ -1,7 +1,7 @@
 .page { min-height: 80svh; padding: 130px 0 110px; background: var(--paper); }
 .page--narrow { max-width: 860px; }
 .page__head { margin-bottom: clamp(30px, 4vw, 50px); }
-.page__title { font-size: clamp(36px, 5.6vw, 76px); letter-spacing: -0.035em; margin-bottom: 16px; }
+.page__title { font-size: clamp(28px, 5.6vw, 76px); letter-spacing: -0.035em; margin-bottom: 16px; }
 .page__lead { color: var(--mute); max-width: 60ch; }
 .page__lead p { margin: 0; }
 .page__crumbs { margin: 0 0 18px; font-size: 15px; }
@@ -10,14 +10,14 @@
 .page__crumbs a:hover { color: var(--ink); }
 
 /* заказ */
-.order { display: grid; gap: 18px; }
+.order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .order__card { padding: clamp(24px, 3.4vw, 36px); border-radius: var(--r-card); background: #fff; box-shadow: 0 1px 0 var(--line), 0 30px 60px -50px rgba(20, 22, 58, 0.6); }
 .order__card h2 { font-size: clamp(22px, 2.4vw, 30px); margin-bottom: 18px; }
 .order__card--bot { background: var(--night); color: #fff; background-image: radial-gradient(80% 120% at 100% 100%, rgba(242, 107, 91, 0.45), transparent 60%); }
 .order__card--bot p { color: rgba(255, 255, 255, 0.78); max-width: 56ch; margin-bottom: 22px; }
 .order__files { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
 .order__files li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--paper); }
-.order__pdf { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--dawn); color: #fff; font-size: 11px; font-weight: 700; }
+.order__pdf { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--dawn); color: #fff; font-size: 12px; font-weight: 700; }
 .order__fname { font-weight: 600; line-height: 1.3; }
 .order__note, .order__help { margin: 0; font-size: 14px; color: var(--mute); }
 .order__fail, .order__empty { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
