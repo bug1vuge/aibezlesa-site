@@ -1,41 +1,73 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { BUNDLES, FILTERS, GUIDES, bundleWorth, freeOf, guideById, pagesLabel, rub, type Bundle, type Product } from "../data/catalog";
-import { Flip, gsap, prefersReduced } from "../lib/motion";
+import { FILTERS, GUIDES, bundleWorth, freeOf, guideById, pagesLabel, rub, type Bundle, type Product } from "../data/catalog";
+import { gsap, prefersReduced, ScrollTrigger } from "../lib/motion";
 import { Book } from "./Book";
 import { useShop } from "./Shop";
 import "./catalog.css";
 
 type FilterId = (typeof FILTERS)[number]["id"];
 
-/** Каталог с фильтрами. При смене фильтра карточки перестраиваются плавно (GSAP Flip). */
+const guidesFor = (f: FilterId) => GUIDES.filter(g => f === "all" || g.group === f);
+const idsFor = (f: FilterId) => guidesFor(f).map(g => g.id);
+
+type Snapshot = { rects: Map<string, DOMRect>; height: number };
+
+function snapshot(el: HTMLElement): Snapshot {
+  const rects = new Map<string, DOMRect>();
+  el.querySelectorAll<HTMLElement>("[data-flip]").forEach(c => rects.set(c.dataset.flipId!, c.getBoundingClientRect()));
+  return { rects, height: el.offsetHeight };
+}
+
+/**
+ * Каталог с фильтрами. Смена фильтра в два шага, чтобы карточки не налезали друг на друга,
+ * не растягивались и блок не прыгал:
+ * 1) уходящие карточки плавно гаснут на своих местах;
+ * 2) оставшиеся переезжают на новые места (двигаем только положение, без масштаба),
+ *    новые проявляются, высота сетки плавно меняется. В конце сцены ниже пересчитываются.
+ */
 export function Catalog({ initial = "all" }: { initial?: FilterId }) {
   const [filter, setFilter] = useState<FilterId>(initial);
   const grid = useRef<HTMLDivElement>(null);
-  const flipState = useRef<Flip.FlipState | null>(null);
+  const before = useRef<Snapshot | null>(null);
+  const busy = useRef(false);
 
   const change = (f: FilterId) => {
-    if (f === filter) return;
-    if (grid.current && !prefersReduced()) flipState.current = Flip.getState(grid.current.querySelectorAll("[data-flip]"));
-    setFilter(f);
+    if (f === filter || busy.current) return;
+    const el = grid.current;
+    if (!el || prefersReduced()) { setFilter(f); ScrollTrigger.refresh(); return; }
+    busy.current = true;
+    const keep = new Set(idsFor(f));
+    const leaving = [...el.querySelectorAll<HTMLElement>("[data-flip]")].filter(c => !keep.has(c.dataset.flipId!));
+    const swap = () => { before.current = snapshot(el); setFilter(f); };
+    if (!leaving.length) { swap(); return; }
+    gsap.to(leaving, { opacity: 0, y: 12, duration: 0.2, ease: "power2.in", stagger: 0.01, onComplete: swap });
   };
 
   useLayoutEffect(() => {
-    const state = flipState.current;
-    if (!state || !grid.current) return;
-    flipState.current = null;
-    Flip.from(state, {
-      targets: grid.current.querySelectorAll("[data-flip]"),
-      duration: 0.7,
-      ease: "expo.out",
-      absolute: true,
-      stagger: 0.025,
-      onEnter: els => gsap.fromTo(els, { opacity: 0, scale: 0.92, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.03 }),
-      onLeave: els => gsap.to(els, { opacity: 0, scale: 0.92, duration: 0.3, ease: "power2.in" }),
+    const el = grid.current, prev = before.current;
+    if (!el || !prev) return;
+    before.current = null;
+    const done = () => { busy.current = false; el.style.height = ""; ScrollTrigger.refresh(); };
+    const next = el.offsetHeight;
+    const tl = gsap.timeline({ onComplete: done });
+    if (next !== prev.height) {
+      tl.fromTo(el, { height: prev.height }, { height: next, duration: 0.6, ease: "expo.inOut" }, 0);
+    }
+    let fresh = 0;
+    el.querySelectorAll<HTMLElement>("[data-flip]").forEach(card => {
+      const old = prev.rects.get(card.dataset.flipId!);
+      const now = card.getBoundingClientRect();
+      if (old) {
+        const dx = old.left - now.left, dy = old.top - now.top;
+        if (dx || dy) tl.fromTo(card, { x: dx, y: dy }, { x: 0, y: 0, duration: 0.65, ease: "expo.inOut", clearProps: "transform" }, 0);
+      } else {
+        tl.fromTo(card, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out", clearProps: "transform,opacity" }, 0.15 + fresh++ * 0.04);
+      }
     });
+    if (!tl.getChildren().length) done();
   }, [filter]);
 
-  const guides = filter === "bundles" ? [] : GUIDES.filter(g => filter === "all" || g.group === filter);
-  const bundles = filter === "bundles" ? BUNDLES : [];
+  const guides = guidesFor(filter);
 
   return (
     <div className="cat">
@@ -43,13 +75,12 @@ export function Catalog({ initial = "all" }: { initial?: FilterId }) {
         {FILTERS.map(f => (
           <button key={f.id} type="button" className="cat__filter" aria-pressed={filter === f.id} onClick={() => change(f.id)}>
             {f.label}
-            <span className="cat__count">{f.id === "bundles" ? BUNDLES.length : GUIDES.filter(g => f.id === "all" || g.group === f.id).length}</span>
+            <span className="cat__count">{guidesFor(f.id).length}</span>
           </button>
         ))}
       </div>
-      <div className="cat__grid" ref={grid} aria-live="polite">
+      <div className="cat__grid" ref={grid}>
         {guides.map(g => <GuideCard key={g.id} g={g} />)}
-        {bundles.map(b => <BundleCard key={b.id} b={b} />)}
       </div>
     </div>
   );

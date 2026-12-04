@@ -82,12 +82,11 @@ export const coverOf = (id: string) => asset(`covers/${id}.webp`);
 export const pageOf = (name: string) => asset(`pages/${name}`);
 export const freeOf = (id: string) => asset(`free/${id}.pdf`);
 
-export const FILTERS: { id: "all" | Group | "bundles"; label: string }[] = [
+export const FILTERS: { id: "all" | Group; label: string }[] = [
   { id: "all", label: "Все гайды" },
   { id: "start", label: "С чего начать" },
   { id: "niche", label: "Для профессий" },
   { id: "build", label: "Сайты и боты" },
-  { id: "bundles", label: "Наборы" },
 ];
 
 /** «Сколько страниц» по-русски */
