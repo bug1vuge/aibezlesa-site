@@ -59,3 +59,18 @@
   background: linear-gradient(105deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.08) 100%);
   pointer-events: none;
 }
+
+/* плоская обложка: без 3D-слоя, толщина и обрез страниц нарисованы тенями */
+.book--flat { perspective: none; }
+.book--flat .book__body { transform: none; transform-style: flat; transition: translate 0.5s var(--ease); }
+.book--flat .book__cover {
+  transform: none;
+  border-radius: 3px 7px 7px 3px;
+  box-shadow:
+    3px 3px 0 -1px #f4f3fa, 6px 6px 0 -2px #d9d8e8,
+    0 28px 50px -22px rgba(10, 10, 40, 0.6), 0 8px 18px -10px rgba(10, 10, 40, 0.35);
+}
+.book--flat .book__spine { transform: none; width: 7%; border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.12) 55%, rgba(0, 0, 0, 0.12)); }
+.book--flat .book__pages { display: none; }
+.book--flat .book__shine { transform: none; }

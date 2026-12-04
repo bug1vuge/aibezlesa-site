@@ -53,7 +53,7 @@ export function Inside() {
         </div>
         {SHOWCASE.map((s, i) => (
           <figure className={`inside__page${s.note ? " has-note" : ""}`} key={s.img} data-r={((i % 2 ? 1 : -1) * (2 + (i % 3))).toString()}>
-            <img src={pageOf(s.img)} srcSet={pageSet(s.img)} sizes="(max-width: 720px) 86vw, 26vw" alt="Страница из гайда" loading="lazy" width={1200} height={1697} />
+            <img src={pageOf(s.img)} srcSet={pageSet(s.img)} sizes="(max-width: 720px) min(86vw, 360px), clamp(250px, 26vw, 360px)" alt="Страница из гайда" loading="lazy" width={1200} height={1697} />
             {s.note && <figcaption>{s.note}</figcaption>}
           </figure>
         ))}

@@ -91,7 +91,7 @@ export function GuideCard({ g }: { g: Product }) {
   return (
     <article className={`gcard gcard--${g.group}`} data-flip data-flip-id={g.id}>
       <button type="button" className="gcard__cover" onClick={() => openProduct(g.id)} aria-label={`Подробнее: ${g.title}`}>
-        <Book id={g.id} title={g.title} size="sm" />
+        <Book id={g.id} title={g.title} size="sm" flat />
       </button>
       <div className="gcard__body">
         <p className="gcard__aud">{g.audience ?? (g.group === "build" ? "Создателям" : "")}</p>
@@ -113,14 +113,15 @@ export function GuideCard({ g }: { g: Product }) {
 
 export function BundleCard({ b, featured = false }: { b: Bundle; featured?: boolean }) {
   const { openCheckout } = useShop();
-  const shown = b.items.slice(0, b.id === "all" ? 4 : 3);
+  // без наложения: каждая обложка видна целиком, остальное — плитка «+N» или «на выбор»
+  const shown = b.items.slice(0, 2);
+  const rest = b.items.length - shown.length;
   return (
     <article className={`bcard${featured || b.id === "all" ? " bcard--hot" : ""}`} data-flip data-flip-id={`b-${b.id}`}>
-      <div className="bcard__books" aria-hidden>
-        {shown.map((id, i) => (
-          <Book key={id} id={id} title={guideById(id)?.title ?? ""} size="sm" tilt={false}
-                style={{ zIndex: 10 - i, marginLeft: i ? -40 : 0, transform: `translateY(${(i % 2) * 10}px)` }} />
-        ))}
+      <div className="bcard__books">
+        {shown.map(id => <Book key={id} id={id} title={guideById(id)?.title ?? ""} size="sm" flat />)}
+        {b.choose && <span className="bcard__more"><b>+1</b>методичка на выбор</span>}
+        {rest > 0 && <span className="bcard__badge"><b>+{rest}</b>{rest === 1 ? "гайд" : rest < 5 ? "гайда" : "гайдов"}</span>}
       </div>
       <h3 className="bcard__title">{b.title}</h3>
       <p className="bcard__text">{b.text}</p>

@@ -6,12 +6,15 @@ import "./book.css";
 const SIZES = { sm: "180px", md: "250px", lg: "360px" } as const;
 
 /** Объёмная обложка гайда: обложка, корешок и обрез страниц. При наведении мышью — лёгкий наклон к курсору. */
-export function Book({ id, title, size = "md", tilt = true, eager = false, className = "", style }: {
-  id: string; title: string; size?: "sm" | "md" | "lg"; tilt?: boolean; eager?: boolean; className?: string; style?: CSSProperties;
+export function Book({ id, title, size = "md", tilt = true, flat = false, eager = false, className = "", style }: {
+  id: string; title: string; size?: "sm" | "md" | "lg"; tilt?: boolean;
+  /** плоская обложка без 3D-поворота: браузер рисует её пиксель в пиксель, мелкий текст остаётся резким */
+  flat?: boolean;
+  eager?: boolean; className?: string; style?: CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const onMove = (e: React.PointerEvent) => {
-    if (!tilt || e.pointerType !== "mouse" || !ref.current) return;
+    if (!tilt || flat || e.pointerType !== "mouse" || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
@@ -23,7 +26,7 @@ export function Book({ id, title, size = "md", tilt = true, eager = false, class
     ref.current?.style.removeProperty("--rx");
   };
   return (
-    <div ref={ref} className={`book book--${size} ${className}`} style={style} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div ref={ref} className={`book book--${size}${flat ? " book--flat" : ""} ${className}`} style={style} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="book__body">
         <img className="book__cover" src={coverOf(id)} srcSet={coverSet(id)} sizes={SIZES[size]} alt={`Обложка: ${title}`}
              loading={eager ? "eager" : "lazy"} decoding="async" width={1080} height={1527} />

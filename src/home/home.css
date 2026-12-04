@@ -83,6 +83,15 @@
 .bundles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .bundles > div { display: flex; min-width: 0; }
 .bundles .bcard { flex: 1; }
+/* на планшете три узкие карточки делают обложки мелкими: ставим наборы друг под другом,
+   обложки слева, текст справа */
+@media (max-width: 1100px) and (min-width: 701px) {
+  .bundles { grid-template-columns: 1fr; }
+  .bundles .bcard { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); column-gap: 32px; align-content: start; }
+  .bundles .bcard > * { grid-column: 2; }
+  .bundles .bcard > .bcard__books { grid-column: 1; grid-row: 1 / span 4; margin: -12px 0 -12px -12px; align-self: stretch; align-content: center; }
+  .bundles .bcard__title { margin-top: 8px; }
+}
 
 /* ================= обновления ================= */
 .upd__in { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: clamp(40px, 6vw, 100px); align-items: center; }

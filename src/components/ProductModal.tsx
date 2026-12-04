@@ -19,7 +19,7 @@ export function ProductBody({ id, onBuy, onClose }: { id: string; onBuy: () => v
   return (
     <div className="pd">
       <div className="pd__head">
-        <Book id={g.id} title={g.title} size="md" eager />
+        <Book id={g.id} title={g.title} size="md" flat eager />
         <div className="pd__intro">
           {g.audience && <p className="pd__aud">{g.audience}</p>}
           <h2 className="pd__title">{g.title}</h2>

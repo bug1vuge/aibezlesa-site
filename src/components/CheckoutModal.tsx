@@ -61,7 +61,7 @@ function CheckoutBody({ id, initialChoice, onClose }: { id: string; initialChoic
       <div className="co__summary">
         <div className="co__books" aria-hidden>
           {items.slice(0, 3).map((g, i) => (
-            <Book key={g} id={g} title={guideById(g)?.title ?? ""} size="sm" tilt={false}
+            <Book key={g} id={g} title={guideById(g)?.title ?? ""} size="sm" flat
                   style={{ zIndex: 3 - i, marginLeft: i ? -70 : 0, transform: `translateY(${i * 6}px)` }} />
           ))}
         </div>
