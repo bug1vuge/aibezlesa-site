@@ -2,20 +2,20 @@ import { useRef, useState } from "react";
 import { SmoothLink as Link } from "../lib/navigation";
 import { BundleCard, Catalog } from "../components/Catalog";
 import { TreeLine } from "../components/Forest";
-import { BUNDLES, freeOf, GUIDES, pageOf } from "../data/catalog";
+import { BUNDLES, freeOf, GUIDES, pageOf, pageSet } from "../data/catalog";
 import { BOT_URL } from "../lib/api";
 import { gsap, prefersReduced, Split, useGSAP, useReveal } from "../lib/motion";
 
 /* ---------- «Что внутри»: настоящие страницы гайдов едут горизонтально ---------- */
 const SHOWCASE: { img: string; note?: string }[] = [
-  { img: "main-1.webp", note: "Карта выбора: задача, лучший сервис в России, мировая альтернатива, экономия" },
-  { img: "sellers-2.webp" },
-  { img: "sites-2.webp", note: "Схемы вместо скриншотов: не устаревают со сменой интерфейса" },
-  { img: "smm-1.webp" },
-  { img: "bots-2.webp", note: "Архитектура и промпты для агента: проекты, которые не ломаются после запуска" },
-  { img: "main-2.webp" },
-  { img: "hr-2.webp", note: "Сценарии «было → стало» с минутами и рублями, а не обещаниями" },
-  { img: "teachers-2.webp" },
+  { img: "main-2", note: "Карта выбора: задача, лучший сервис в России, мировая альтернатива, экономия" },
+  { img: "sellers-2" },
+  { img: "sites-1", note: "Схемы вместо скриншотов: не устаревают со сменой интерфейса" },
+  { img: "smm-1" },
+  { img: "bots-2", note: "Архитектура и промпты для агента: проекты, которые не ломаются после запуска" },
+  { img: "bots-3" },
+  { img: "realty-3", note: "Сценарии «было → стало» с минутами и рублями, а не обещаниями" },
+  { img: "teachers-3" },
 ];
 
 export function Inside() {
@@ -34,8 +34,9 @@ export function Inside() {
       tl.to(track, { x: () => -dist(), ease: "none" });
       // страницы слегка «дышат» при движении ленты
       gsap.utils.toArray<HTMLElement>(track.querySelectorAll(".inside__page")).forEach(p => {
-        gsap.fromTo(p, { rotate: Number(p.dataset.r), y: 30 }, {
-          rotate: 0, y: 0, ease: "none",
+        // только сдвиг: поворот пересэмплирует картинку и делает мелкий текст страниц мыльным
+        gsap.fromTo(p, { y: 40 }, {
+          y: 0, ease: "none",
           scrollTrigger: { trigger: p, containerAnimation: tl, start: "left right", end: "center center", scrub: true },
         });
       });
@@ -52,7 +53,7 @@ export function Inside() {
         </div>
         {SHOWCASE.map((s, i) => (
           <figure className={`inside__page${s.note ? " has-note" : ""}`} key={s.img} data-r={((i % 2 ? 1 : -1) * (2 + (i % 3))).toString()}>
-            <img src={pageOf(s.img)} alt="Страница из гайда" loading="lazy" width={820} height={1160} />
+            <img src={pageOf(s.img)} srcSet={pageSet(s.img)} sizes="(max-width: 720px) 86vw, 26vw" alt="Страница из гайда" loading="lazy" width={1200} height={1697} />
             {s.note && <figcaption>{s.note}</figcaption>}
           </figure>
         ))}

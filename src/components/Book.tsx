@@ -1,6 +1,9 @@
 import { useRef, type CSSProperties } from "react";
-import { coverOf } from "../data/catalog";
+import { coverOf, coverSet } from "../data/catalog";
 import "./book.css";
+
+// ширина обложки на экране — по ней браузер выбирает файл нужного размера
+const SIZES = { sm: "150px", md: "250px", lg: "360px" } as const;
 
 /** Объёмная обложка гайда: обложка, корешок и обрез страниц. При наведении мышью — лёгкий наклон к курсору. */
 export function Book({ id, title, size = "md", tilt = true, eager = false, className = "", style }: {
@@ -22,8 +25,8 @@ export function Book({ id, title, size = "md", tilt = true, eager = false, class
   return (
     <div ref={ref} className={`book book--${size} ${className}`} style={style} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="book__body">
-        <img className="book__cover" src={coverOf(id)} alt={`Обложка: ${title}`} loading={eager ? "eager" : "lazy"}
-             decoding="async" width={1000} height={1414} />
+        <img className="book__cover" src={coverOf(id)} srcSet={coverSet(id)} sizes={SIZES[size]} alt={`Обложка: ${title}`}
+             loading={eager ? "eager" : "lazy"} decoding="async" width={1080} height={1527} />
         <span className="book__spine" aria-hidden />
         <span className="book__pages" aria-hidden />
         <span className="book__shine" aria-hidden />

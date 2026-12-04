@@ -78,8 +78,14 @@ export function bundleWorth(b: Bundle): number {
 export const rub = (n: number) => `${n.toLocaleString("ru-RU")} ₽`;
 
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
-export const coverOf = (id: string) => asset(`covers/${id}.webp`);
-export const pageOf = (name: string) => asset(`pages/${name}`);
+/* Картинки лежат в нескольких размерах (заранее уменьшены с резкостью): браузер сам выбирает
+   подходящий по srcset и не размывает изображение собственным масштабированием. */
+const COVER_W = [240, 480, 720, 1080];
+const PAGE_W = [480, 800, 1200, 1800];
+export const coverOf = (id: string, w = 720) => asset(`covers/${id}-${w}.webp`);
+export const coverSet = (id: string) => COVER_W.map(w => `${asset(`covers/${id}-${w}.webp`)} ${w}w`).join(", ");
+export const pageOf = (name: string, w = 800) => asset(`pages/${name}-${w}.webp`);
+export const pageSet = (name: string) => PAGE_W.map(w => `${asset(`pages/${name}-${w}.webp`)} ${w}w`).join(", ");
 export const freeOf = (id: string) => asset(`free/${id}.pdf`);
 
 export const FILTERS: { id: "all" | Group; label: string }[] = [

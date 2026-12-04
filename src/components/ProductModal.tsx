@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { freeOf, guideById, pageOf, pagesLabel, rub } from "../data/catalog";
+import { freeOf, guideById, pageOf, pageSet, pagesLabel, rub } from "../data/catalog";
 import { Book } from "./Book";
 import { Modal } from "./Modal";
 import "./product.css";
@@ -59,7 +59,7 @@ export function ProductBody({ id, onBuy, onClose }: { id: string; onBuy: () => v
           <h3 id={`pv-${g.id}`}>Страницы из первой главы</h3>
           <div className="pd__pages" data-scroll-allow>
             {g.previews.map(p => (
-              <img key={p} src={pageOf(p)} alt={`Страница гайда «${g.title}»`} loading="lazy" width={820} height={1160} />
+              <img key={p} src={pageOf(p)} srcSet={pageSet(p)} sizes="(max-width: 720px) 70vw, 300px" alt={`Страница гайда «${g.title}»`} loading="lazy" width={1200} height={1697} />
             ))}
           </div>
         </section>
