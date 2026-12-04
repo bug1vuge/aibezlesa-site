@@ -167,6 +167,49 @@ export const TreeLine = memo(function TreeLine({ seed = 11 }: { seed?: number })
   );
 });
 
+/**
+ * Лес для параллакса: ряды елей во всю ширину, каждый — отдельный SVG, чтобы ряды двигались
+ * с разной скоростью. Под линией земли ряд залит своим цветом: при сдвиге вверх снизу не
+ * появляется «дыра». Посередине — неширокая просека, как на первом экране.
+ */
+const PW = 2400, PH = 1200, PMID = PW / 2, GROUND = 920;
+const PROWS = [
+  { color: "#3a3f8f", h: [180, 300], w: [80, 120], step: [34, 52], gap: 130 },
+  { color: "#2d3179", h: [260, 400], w: [110, 160], step: [52, 78], gap: 190 },
+  { color: "#21245f", h: [340, 520], w: [150, 210], step: [80, 116], gap: 260 },
+  { color: "#171945", h: [440, 640], w: [210, 280], step: [120, 170], gap: 340 },
+  { color: "#0d0e2c", h: [560, 760], w: [280, 360], step: [180, 250], gap: 430 },
+];
+
+/** narrow — для телефона: просека уже, иначе в узкий экран попадает одна просека без деревьев */
+export const ParallaxRows = memo(function ParallaxRows({ seed = 21, narrow = false }: { seed?: number; narrow?: boolean }) {
+  const rows = useMemo(() => PROWS.map((L, depth) => {
+    const r = rng(seed + depth * 53);
+    const span = (a: number[]) => a[0]! + r() * (a[1]! - a[0]!);
+    const gap = narrow ? L.gap * 0.45 : L.gap;
+    let d = "";
+    for (let x = -L.w[1]!; x < PW + L.w[1]!; x += span(L.step)) {
+      if (Math.abs(x - PMID) < gap * (0.8 + r() * 0.35)) continue;
+      d += fir(x, GROUND + 6 + r() * 24, span(L.h), span(L.w), r);
+    }
+    return { d, color: L.color, depth };
+  }), [seed, narrow]);
+  return (
+    <>
+      {rows.map(row => (
+        <div className="pforest__row" data-depth={row.depth} key={row.depth} aria-hidden>
+          <svg viewBox={`0 0 ${PW} ${PH}`} preserveAspectRatio="xMidYMax slice">
+            <path d={row.d} fill={row.color} />
+            <rect x="0" y={GROUND + 24} width={PW} height={PH - GROUND - 24} fill={row.color} />
+          </svg>
+        </div>
+      ))}
+    </>
+  );
+});
+
+export { Stars };
+
 /** Светлячки: несколько точек, медленно дрейфующих в просеке */
 export const Fireflies = memo(function Fireflies({ count = 22 }: { count?: number }) {
   const flies = useMemo(() => {
