@@ -46,7 +46,6 @@
 .gcard--build .gcard__cover { background: radial-gradient(120% 90% at 50% 100%, #ffd9cf 0%, #ffece6 55%, #fff6f2 100%); }
 .gcard__cover:focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; }
 .gcard__cover .book { --w: 178px; --t: 10px; --ry: -9deg; --rx: 2deg; }
-.gcard__cover:hover .book__body { translate: 0 -6px; }
 .gcard__body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 0 14px; }
 .gcard__aud { margin: 0 0 6px; min-height: 1.4em; font-size: 13.5px; font-weight: 600; color: var(--violet); }
 .gcard--build .gcard__aud { color: #c2473a; }

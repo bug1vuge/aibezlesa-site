@@ -91,7 +91,7 @@ export function GuideCard({ g }: { g: Product }) {
   return (
     <article className={`gcard gcard--${g.group}`} data-flip data-flip-id={g.id}>
       <button type="button" className="gcard__cover" onClick={() => openProduct(g.id)} aria-label={`Подробнее: ${g.title}`}>
-        <Book id={g.id} title={g.title} size="sm" flat />
+        <Book id={g.id} title={g.title} size="sm" flat tiltArea="parent" />
       </button>
       <div className="gcard__body">
         <p className="gcard__aud">{g.audience ?? (g.group === "build" ? "Создателям" : "")}</p>

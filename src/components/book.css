@@ -62,7 +62,7 @@
 
 /* плоская обложка: без 3D-слоя, толщина и обрез страниц нарисованы тенями */
 .book--flat { perspective: none; }
-.book--flat .book__body { transform: none; transform-style: flat; transition: translate 0.5s var(--ease); }
+.book--flat .book__body { transform: none; transition: none; will-change: auto; }
 .book--flat .book__cover {
   transform: none;
   border-radius: 3px 7px 7px 3px;
@@ -74,3 +74,11 @@
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.12) 55%, rgba(0, 0, 0, 0.12)); }
 .book--flat .book__pages { display: none; }
 .book--flat .book__shine { transform: none; }
+/* блик, который скользит по обложке при повороте */
+.book--flat .book__body { overflow: visible; }
+.book__glare { position: absolute; inset: 0; overflow: hidden; border-radius: 3px 7px 7px 3px; pointer-events: none; }
+.book__glare > i {
+  position: absolute; inset: 0 -60%; opacity: 0;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 62%);
+  mix-blend-mode: screen;
+}
