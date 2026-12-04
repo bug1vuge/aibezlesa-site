@@ -1,0 +1,33 @@
+import { useRef, type CSSProperties } from "react";
+import { coverOf } from "../data/catalog";
+import "./book.css";
+
+/** Объёмная обложка гайда: обложка, корешок и обрез страниц. При наведении мышью — лёгкий наклон к курсору. */
+export function Book({ id, title, size = "md", tilt = true, eager = false, className = "", style }: {
+  id: string; title: string; size?: "sm" | "md" | "lg"; tilt?: boolean; eager?: boolean; className?: string; style?: CSSProperties;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onMove = (e: React.PointerEvent) => {
+    if (!tilt || e.pointerType !== "mouse" || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    ref.current.style.setProperty("--ry", `${-18 + x * 16}deg`);
+    ref.current.style.setProperty("--rx", `${4 - y * 10}deg`);
+  };
+  const onLeave = () => {
+    ref.current?.style.removeProperty("--ry");
+    ref.current?.style.removeProperty("--rx");
+  };
+  return (
+    <div ref={ref} className={`book book--${size} ${className}`} style={style} onPointerMove={onMove} onPointerLeave={onLeave}>
+      <div className="book__body">
+        <img className="book__cover" src={coverOf(id)} alt={`Обложка: ${title}`} loading={eager ? "eager" : "lazy"}
+             decoding="async" width={1000} height={1414} />
+        <span className="book__spine" aria-hidden />
+        <span className="book__pages" aria-hidden />
+        <span className="book__shine" aria-hidden />
+      </div>
+    </div>
+  );
+}

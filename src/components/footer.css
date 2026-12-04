@@ -1,0 +1,9 @@
+.ftr { background: var(--night); color: rgba(255, 255, 255, 0.86); padding: 72px 0 40px; }
+.ftr__in { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px 56px; }
+.ftr__brand p { margin: 16px 0 0; max-width: 34ch; color: rgba(255, 255, 255, 0.62); font-size: 15px; }
+.ftr__nav { display: grid; align-content: start; gap: 10px; font-size: 15px; }
+.ftr__nav a { text-decoration: none; color: rgba(255, 255, 255, 0.78); }
+.ftr__nav a:hover { color: #fff; }
+.ftr__legal { grid-column: 1 / -1; padding-top: 28px; border-top: 1px solid var(--line-night); font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.5); }
+.ftr__legal p { margin: 0 0 6px; }
+@media (max-width: 760px) { .ftr__in { grid-template-columns: 1fr 1fr; } .ftr__brand { grid-column: 1 / -1; } }
