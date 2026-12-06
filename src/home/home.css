@@ -172,10 +172,12 @@
   .chaos__field { min-height: 0; }
   .chaos__in { min-height: 0; padding-top: 110px; padding-bottom: 90px; }
   .chaos { min-height: 0; }
-  .inside__page:not(.has-note) { display: none; }
   .chaos__task { min-height: 0; }
-  .inside__track { width: auto; flex-direction: column; align-items: stretch; padding: 90px var(--pad) 90px; gap: 56px; }
-  .inside__page { width: min(360px, 86vw); align-self: center; }
+  .inside__track { padding: 96px var(--pad) 70px; gap: 26px; }
+  .inside__intro { width: 80vw; }
+  .inside__page { width: min(72vw, 320px); }
+  .inside__page figcaption { left: -8px; right: 10px; font-size: 13px; padding: 11px 13px; }
+  .inside.is-static .inside__page { width: min(86vw, 360px); }
   .upd__versions { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
   .faq__a p { padding-right: 0; }

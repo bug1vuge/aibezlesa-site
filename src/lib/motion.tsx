@@ -7,6 +7,9 @@ import Lenis from "lenis";
 import { Flip } from "gsap/Flip";
 
 gsap.registerPlugin(ScrollTrigger, Flip, useGSAP);
+// на телефоне адресная строка то прячется, то появляется: без этого каждый раз пересчитываются все сцены
+// и анимации, привязанные к прокрутке, срабатывают не там (или не срабатывают)
+ScrollTrigger.config({ ignoreMobileResize: true });
 export { gsap, ScrollTrigger, Flip, useGSAP };
 
 export const prefersReduced = () =>

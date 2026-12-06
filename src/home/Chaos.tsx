@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { gsap, prefersReduced, useGSAP } from "../lib/motion";
+import { gsap, prefersReduced, ScrollTrigger, useGSAP } from "../lib/motion";
 
 /**
  * «Тёмный лес» нейросетей: названия сервисов разбросаны и размыты, как в ленте советов.
@@ -34,14 +34,23 @@ export function Chaos() {
       const f = field.getBoundingClientRect(), b = slot.getBoundingClientRect();
       return axis === "x" ? b.left - f.left - chip.offsetLeft : b.top - f.top - chip.offsetTop;
     };
-    q<HTMLElement>(".chaos__chip").forEach(c => gsap.set(c, { rotation: Number(c.dataset.rot ?? 0) }));
-    // на телефоне и при «уменьшить движение» — сразу готовая карта, без закрепления экрана
-    if (prefersReduced() || window.matchMedia("(max-width: 720px), (max-height: 640px)").matches) {
+    if (prefersReduced()) { el.classList.add("is-ordered"); return; }
+    const mm = gsap.matchMedia();
+    // телефон или низкий экран: без закрепления. Карта собирается, когда блок появляется на экране:
+    // метки вылетают по очереди. Если блок уже на экране (переход по якорю, обновление страницы) — сразу.
+    mm.add("(max-width: 720px), (max-height: 640px)", () => {
       el.classList.add("is-ordered");
-      if (!prefersReduced()) gsap.from(q(".chaos__slot"), { opacity: 0, y: 16, duration: 0.6, ease: "expo.out", stagger: 0.03,
-        scrollTrigger: { trigger: field, start: "top 85%" } });
-      return;
-    }
+      const slots = q<HTMLElement>(".chaos__slot");
+      const tasks = q<HTMLElement>(".chaos__task");
+      gsap.set([...tasks, ...slots], { opacity: 0, y: 18 });
+      const show = gsap.timeline({ paused: true })
+        .to(tasks, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", stagger: 0.06 }, 0)
+        .to(slots, { opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.6)", stagger: { each: 0.035, from: "start" } }, 0.1);
+      ScrollTrigger.create({ trigger: field, start: "top 88%", once: true, onEnter: () => show.play() });
+      return () => { el.classList.remove("is-ordered"); gsap.set([...tasks, ...slots], { clearProps: "opacity,transform" }); };
+    });
+    mm.add("(min-width: 721px) and (min-height: 641px)", () => {
+    q<HTMLElement>(".chaos__chip").forEach(c => gsap.set(c, { rotation: Number(c.dataset.rot ?? 0) }));
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: { trigger: el, start: "top top", end: "+=170%", scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 2 },
@@ -55,6 +64,7 @@ export function Chaos() {
       .to(q(".chaos__task"), { opacity: 1, y: 0, duration: 0.25, stagger: 0.04 }, 0.55)
       .to(q(".chaos__before"), { opacity: 0, y: -30, duration: 0.25 }, 0.45)
       .to(q(".chaos__after"), { opacity: 1, y: 0, duration: 0.25 }, 0.62);
+    });
   }, { scope: root });
 
   const tools = MAP.flatMap(c => c.tools);

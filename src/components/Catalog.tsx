@@ -28,6 +28,13 @@ function snapshot(el: HTMLElement): Snapshot {
 export function Catalog({ initial = "all" }: { initial?: FilterId }) {
   const [filter, setFilter] = useState<FilterId>(initial);
   const grid = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  // на узком экране выбранный фильтр докручивается в центр строки
+  const reveal = (btn: HTMLElement) => {
+    const b = bar.current;
+    if (!b || b.scrollWidth <= b.clientWidth) return;
+    b.scrollTo({ left: btn.offsetLeft - (b.clientWidth - btn.offsetWidth) / 2, behavior: prefersReduced() ? "auto" : "smooth" });
+  };
   const before = useRef<Snapshot | null>(null);
   const busy = useRef(false);
 
@@ -71,9 +78,10 @@ export function Catalog({ initial = "all" }: { initial?: FilterId }) {
 
   return (
     <div className="cat">
-      <div className="cat__filters" role="toolbar" aria-label="Фильтр каталога">
+      <div className="cat__filters" role="toolbar" aria-label="Фильтр каталога" data-lenis-prevent-wheel ref={bar}>
         {FILTERS.map(f => (
-          <button key={f.id} type="button" className="cat__filter" aria-pressed={filter === f.id} onClick={() => change(f.id)}>
+          <button key={f.id} type="button" className="cat__filter" aria-pressed={filter === f.id}
+                  onClick={e => { change(f.id); reveal(e.currentTarget); }}>
             {f.label}
             <span className="cat__count">{guidesFor(f.id).length}</span>
           </button>
@@ -90,6 +98,8 @@ export function GuideCard({ g }: { g: Product }) {
   const { openProduct, openCheckout } = useShop();
   return (
     <article className={`gcard gcard--${g.group}`} data-flip data-flip-id={g.id}>
+      <a className="gcard__free" href={freeOf(g.id)} download={`${g.title} — бесплатная глава.pdf`}
+         aria-label={`Скачать бесплатную главу: ${g.title}`}>Глава бесплатно</a>
       <button type="button" className="gcard__cover" onClick={() => openProduct(g.id)} aria-label={`Подробнее: ${g.title}`}>
         <Book id={g.id} title={g.title} size="sm" flat tiltArea="parent" />
       </button>
@@ -99,12 +109,12 @@ export function GuideCard({ g }: { g: Product }) {
           <button type="button" onClick={() => openProduct(g.id)}>{g.title}</button>
         </h3>
         <p className="gcard__short">{g.short}</p>
-        <p className="gcard__meta">{pagesLabel(g.pages)}, первая глава бесплатно</p>
+        <p className="gcard__meta">{pagesLabel(g.pages)}</p>
         <div className="gcard__actions">
-          <button type="button" className="btn btn--sm" onClick={() => openCheckout(g.id)}>
-            Купить <span className="price">{rub(g.price)}</span>
+          <button type="button" className="btn btn--sm gcard__buy" onClick={() => openCheckout(g.id)}
+                  aria-label={`Купить «${g.title}» за ${rub(g.price)}`}>
+            <span className="price">{rub(g.price)}</span>
           </button>
-          <a className="btn btn--sm btn--ghost" href={freeOf(g.id)} download={`${g.title} — бесплатная глава.pdf`}>Глава бесплатно</a>
         </div>
       </div>
     </article>
@@ -130,7 +140,7 @@ export function BundleCard({ b, featured = false }: { b: Bundle; featured?: bool
         <s>{rub(bundleWorth(b))}</s>
       </p>
       <button type="button" className={`btn btn--block${b.id === "all" ? "" : " btn--ink"}`} onClick={() => openCheckout(b.id)}>
-        {b.choose ? "Выбрать методичку и оплатить" : "Оформить набор"}
+        Оформить набор
       </button>
     </article>
   );

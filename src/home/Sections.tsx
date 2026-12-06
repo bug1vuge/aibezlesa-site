@@ -26,8 +26,9 @@ export function Inside() {
     if (prefersReduced()) { el.classList.add("is-static"); return; }
     const track = el.querySelector<HTMLElement>(".inside__track")!;
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 721px)", () => {
-      const dist = () => track.scrollWidth - window.innerWidth + 80;
+    mm.add({ wide: "(min-width: 721px)", narrow: "(max-width: 720px)" }, ctx => {
+      const pad = ctx.conditions?.narrow ? 24 : 80;
+      const dist = () => track.scrollWidth - window.innerWidth + pad;
       const tl = gsap.timeline({
         scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist()}`, scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1 },
       });
@@ -53,7 +54,7 @@ export function Inside() {
         </div>
         {SHOWCASE.map((s, i) => (
           <figure className={`inside__page${s.note ? " has-note" : ""}`} key={s.img} data-r={((i % 2 ? 1 : -1) * (2 + (i % 3))).toString()}>
-            <img src={pageOf(s.img)} srcSet={pageSet(s.img)} sizes="(max-width: 720px) min(86vw, 360px), clamp(250px, 26vw, 360px)" alt="Страница из гайда" loading="lazy" width={1200} height={1697} />
+            <img src={pageOf(s.img)} srcSet={pageSet(s.img)} sizes="(max-width: 720px) min(72vw, 320px), clamp(250px, 26vw, 360px)" alt="Страница из гайда" loading="lazy" width={1200} height={1697} />
             {s.note && <figcaption>{s.note}</figcaption>}
           </figure>
         ))}

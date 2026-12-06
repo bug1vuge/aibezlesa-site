@@ -60,6 +60,7 @@ export function Hero() {
         .to(q(".hero__dawn"), { opacity: 1, duration: 0.9 }, 0.1)
         .to(q(".forest-sky"), { opacity: 0.25, duration: 0.9 }, 0.1)
         .to(q(".hero__copy"), { y: -140, opacity: 0, duration: 0.35 }, 0)
+        .to(q(".hero__hint"), { opacity: 0, duration: 0.12 }, 0)
         .fromTo(q(".hero__book"), { yPercent: 70, scale: 0.55, rotateX: 38, opacity: 0 },
           { yPercent: 0, scale: 1, rotateX: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.3)
         .fromTo(q(".hero__outro"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.62);

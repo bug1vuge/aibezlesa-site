@@ -1,4 +1,14 @@
-.cat__filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 34px; }
+.cat__filters { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 34px; }
+/* телефон и планшет: фильтры в одну строку с горизонтальной прокруткой до краёв экрана */
+@media (max-width: 1100px) {
+  .cat__filters {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+    margin: 0 calc(-1 * var(--pad)) 28px; padding: 2px var(--pad) 6px; scroll-padding-inline: var(--pad);
+    scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .cat__filters::-webkit-scrollbar { display: none; }
+  .cat__filter { flex: none; scroll-snap-align: start; }
+}
 .cat__filter {
   display: inline-flex;
   align-items: center;
@@ -23,6 +33,7 @@
 
 /* карточка гайда: обложка крупно на цветной подложке, текст под ней */
 .gcard {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -56,6 +67,19 @@
 .gcard__short { margin: 0 0 8px; color: var(--mute); font-size: 15px; line-height: 1.45; }
 .gcard__meta { margin: 0 0 18px; font-size: 13.5px; color: var(--mute); }
 .gcard__actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.gcard__buy { flex: 1; font-size: 17px; }
+/* метка в углу карточки: скачать бесплатную главу */
+.gcard__free {
+  position: absolute; z-index: 2; top: 20px; right: 20px;
+  padding: 7px 12px; border-radius: 999px;
+  background: #fff; color: var(--violet); font-size: 13px; font-weight: 650; line-height: 1.2; text-decoration: none;
+  box-shadow: 0 6px 18px -8px rgba(40, 30, 110, 0.45);
+  transition: background 0.25s var(--ease), color 0.25s;
+}
+.gcard--build .gcard__free { color: #c2473a; }
+.gcard__free:hover { background: var(--violet); color: #fff; }
+.gcard--build .gcard__free:hover { background: #c2473a; color: #fff; }
+.gcard__free:focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; }
 
 .bcard {
   position: relative;
