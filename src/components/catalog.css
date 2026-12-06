@@ -67,7 +67,7 @@
 .gcard__short { margin: 0 0 8px; color: var(--mute); font-size: 15px; line-height: 1.45; }
 .gcard__meta { margin: 0 0 18px; font-size: 13.5px; color: var(--mute); }
 .gcard__actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
-.gcard__buy { flex: 1; font-size: 17px; }
+.gcard__buy { flex: 1; font-size: 15px; }
 /* метка в углу карточки: скачать бесплатную главу */
 .gcard__free {
   position: absolute; z-index: 2; top: 20px; right: 20px;
