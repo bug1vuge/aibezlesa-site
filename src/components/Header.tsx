@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 import { SmoothLink, useGo } from "../lib/navigation";
 import { savedOrders } from "../lib/api";
-import { useScroll } from "../lib/motion";
+import { gsap, prefersReduced, useScroll } from "../lib/motion";
 import "./header.css";
 
 export function Logo() {
@@ -28,6 +28,9 @@ export function Header() {
   const [dark, setDark] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  // панель остаётся в разметке, пока доигрывает анимация закрытия
+  const [panelShown, setPanelShown] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const [hasOrders, setHasOrders] = useState(false);
   const { pathname, hash } = useLocation();
   const { lock } = useScroll();
@@ -35,6 +38,25 @@ export function Header() {
 
   useEffect(() => { setMenu(false); setHasOrders(savedOrders().length > 0); }, [pathname, hash]);
   useEffect(() => { if (!menu) return; lock(true); return () => lock(false); }, [menu, lock]);
+
+  // меню выезжает справа налево, пункты догоняют панель лесенкой; закрывается тем же путём обратно
+  useEffect(() => {
+    const el = panel.current;
+    if (menu) { setPanelShown(true); return; }
+    if (!el || !panelShown) return;
+    if (prefersReduced()) { setPanelShown(false); return; }
+    gsap.killTweensOf([el, ...el.querySelectorAll("nav a, .btn")]);
+    gsap.to(el, { xPercent: 100, duration: 0.45, ease: "power3.in", onComplete: () => setPanelShown(false) });
+  }, [menu, panelShown]);
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el || !menu || !panelShown || prefersReduced()) return;
+    const items = el.querySelectorAll("nav a, .btn");
+    gsap.killTweensOf([el, ...items]);
+    gsap.timeline()
+      .fromTo(el, { xPercent: 100 }, { xPercent: 0, duration: 0.6, ease: "expo.out" })
+      .fromTo(items, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "expo.out", stagger: 0.05, clearProps: "transform,opacity" }, 0.12);
+  }, [menu, panelShown]);
 
   // тема шапки — по секции, которая сейчас под ней
   useEffect(() => {
@@ -71,7 +93,7 @@ export function Header() {
           <span /><span />
         </button>
       </div>
-      <div className="hdr__mobile" id="mobile-menu" hidden={!menu}>
+      <div className="hdr__mobile" id="mobile-menu" ref={panel} hidden={!panelShown} inert={!menu || undefined}>
         <nav aria-label="Меню">
           {NAV.map(n => <SmoothLink key={n.to} to={n.to} onClick={() => setMenu(false)}>{n.label}</SmoothLink>)}
           {hasOrders && <SmoothLink to="/order/" onClick={() => setMenu(false)}>Мои покупки</SmoothLink>}
