@@ -2,6 +2,8 @@
 export const API_URL = (import.meta.env.VITE_API_URL || "https://89-124-102-117.sslip.io").replace(/\/$/, "");
 export const BOT_USERNAME = import.meta.env.VITE_BOT_USERNAME || "ai_bez_lesa_bot";
 export const BOT_URL = `https://t.me/${BOT_USERNAME}`;
+/** Бесплатная глава в Telegram-боте: бот присылает PDF и хранит его вместе с будущими покупками */
+export const freeInBot = (id: string) => `${BOT_URL}?start=f_${id}`;
 
 export class ApiError extends Error {
   constructor(message: string, public code: string, public status: number) { super(message); }

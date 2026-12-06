@@ -6,4 +6,4 @@ export const SELLER = {
   email: import.meta.env.VITE_SELLER_EMAIL || "",
 };
 
-export const OFFER_DATE = "4 декабря 2026";
+export const OFFER_DATE = "6 декабря 2026";

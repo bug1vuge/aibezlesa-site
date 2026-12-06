@@ -112,13 +112,13 @@ function Order({ token }: { token: string }) {
             <p className="order__note">В каждом файле указан номер заказа. Ссылка на эту страницу сохранена в этом браузере, в разделе «Мои покупки».</p>
           </section>
           <section className="order__card order__card--bot" aria-labelledby="bot-title">
-            <h2 id="bot-title">{info.linked ? "Бот подключён" : "Подключите обновления"}</h2>
+            <h2 id="bot-title">{info.linked ? "Гайды сохранены в Telegram" : "Сохраните гайды в Telegram"}</h2>
             <p>
               {info.linked
-                ? "Новые версии гайдов придут в Telegram-бот автоматически. Там же можно снова получить файлы."
-                : "Откройте бота одной кнопкой: он пришлёт файлы в Telegram и будет присылать все новые версии бесплатно. Так вы не потеряете доступ, даже если смените браузер."}
+                ? "Все покупки лежат в боте в разделе «Мои гайды», новые версии придут туда же автоматически."
+                : "В боте покупки хранятся навсегда: файлы можно получить с любого устройства, новые версии приходят бесплатно, там же отвечает поддержка. Ссылка на эту страницу со временем перестанет работать, а бот останется."}
             </p>
-            {info.bot_link && <a className="btn btn--light" href={info.bot_link} target="_blank" rel="noopener noreferrer">{info.linked ? "Открыть бота" : "Получать обновления в Telegram"}</a>}
+            {info.bot_link && <a className="btn btn--light" href={info.bot_link} target="_blank" rel="noopener noreferrer">{info.linked ? "Открыть бота" : "Сохранить в Telegram"}</a>}
           </section>
           <p className="order__help">Что-то не так с файлом? Напишите в <a className="link" href={BOT_URL} target="_blank" rel="noopener noreferrer">поддержку</a> и укажите номер заказа {info.order}.</p>
         </div>

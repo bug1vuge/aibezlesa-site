@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { freeInBot } from "../lib/api";
 import { freeOf, guideById, pageOf, pageSet, pagesLabel, rub } from "../data/catalog";
 import { Book } from "./Book";
 import { Modal } from "./Modal";
@@ -35,6 +36,7 @@ export function ProductBody({ id, onBuy, onClose }: { id: string; onBuy: () => v
               Бесплатная глава
             </a>
           </div>
+          <p className="pd__meta">Удобнее в Telegram? <a className="link" href={freeInBot(g.id)} target="_blank" rel="noopener noreferrer">Получите главу в боте</a>, там же будут храниться ваши покупки.</p>
           <p className="pd__meta">PDF, {pagesLabel(g.pages)}. {g.version}. Обновления бесплатно навсегда.</p>
         </div>
       </div>
