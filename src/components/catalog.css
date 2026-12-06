@@ -122,12 +122,14 @@
 .bcard--hot .bcard__more { border-color: rgba(255, 255, 255, 0.3); color: rgba(255, 255, 255, 0.75); }
 .bcard--hot .bcard__more b { color: #fff; }
 .bcard { min-width: 0; }
-.bcard__title { font-size: 28px; margin-bottom: 8px; }
-.bcard__text { color: var(--mute); margin: 0 0 18px; }
+/* типографика наборов совпадает с карточками гайдов: заголовок 20, текст 15, цена 20, кнопка 15 */
+.bcard__title { font-size: 20px; line-height: 1.2; margin-bottom: 8px; }
+.bcard__text { color: var(--mute); margin: 0 0 16px; font-size: 15px; line-height: 1.45; }
 .bcard--hot .bcard__text { color: rgba(255, 255, 255, 0.7); }
 .bcard__price { margin: auto 0 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .bcard__price b, .bcard__price s { white-space: nowrap; }
-.bcard__price b { font-family: var(--display); font-size: 34px; font-weight: 600; letter-spacing: -0.03em; }
+.bcard__price b { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.bcard__price s { font-size: 14px; }
 .bcard__price s { color: var(--mute); text-decoration-color: var(--dawn); }
 .bcard--hot .bcard__price s { color: rgba(255, 255, 255, 0.55); }
 
@@ -138,7 +140,6 @@
   .gcard__title { font-size: 18px; }
   .gcard__short { font-size: 14px; }
   .bcard { padding: 24px 20px; }
-  .bcard__price b { font-size: 30px; }
   .bcard__books { gap: 12px; padding: 20px 14px; }
   .bcard__more { font-size: 12.5px; padding: 8px; }
   .bcard__badge { width: 64px; height: 64px; right: 8px; bottom: 8px; }

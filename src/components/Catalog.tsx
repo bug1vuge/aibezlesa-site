@@ -139,7 +139,7 @@ export function BundleCard({ b, featured = false }: { b: Bundle; featured?: bool
         <b>{rub(b.price)}</b>
         <s>{rub(bundleWorth(b))}</s>
       </p>
-      <button type="button" className={`btn btn--block${b.id === "all" ? "" : " btn--ink"}`} onClick={() => openCheckout(b.id)}>
+      <button type="button" className={`btn btn--sm btn--block${b.id === "all" ? "" : " btn--ink"}`} onClick={() => openCheckout(b.id)}>
         Оформить набор
       </button>
     </article>
