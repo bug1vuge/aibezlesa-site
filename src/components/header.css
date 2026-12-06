@@ -32,15 +32,16 @@
   align-items: center;
   gap: 28px;
 }
-.hdr__logo { text-decoration: none; color: inherit; margin-right: auto; }
-.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+/* ссылка-логотип — flex-контейнер без строчного «хвоста» под текстом: иконка и название ровно по центру шапки */
+.hdr__logo { display: flex; align-items: center; align-self: stretch; text-decoration: none; color: inherit; margin-right: auto; }
+.logo { display: inline-flex; align-items: center; gap: 10px; line-height: 1; font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
 .hdr__nav { display: flex; gap: 26px; font-size: 15px; }
 .hdr__nav a { text-decoration: none; opacity: 0.82; transition: opacity 0.2s; position: relative; }
 .hdr__nav a:hover, .hdr__nav a.active { opacity: 1; }
 .hdr__nav a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 2px; background: var(--dawn); }
 .hdr__cta { flex: none; }
 
-.hdr__burger { display: none; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; position: relative; color: inherit; }
+.hdr__burger { display: none; flex: none; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; position: relative; color: inherit; }
 .hdr__burger span { position: absolute; left: 11px; right: 11px; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.35s var(--ease), top 0.35s var(--ease); }
 .hdr__burger span:first-child { top: 17px; }
 .hdr__burger span:last-child { top: 25px; }
