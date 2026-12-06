@@ -36,9 +36,9 @@ export function Chaos() {
     };
     if (prefersReduced()) { el.classList.add("is-ordered"); return; }
     const mm = gsap.matchMedia();
-    // телефон или низкий экран: без закрепления. Карта собирается, когда блок появляется на экране:
-    // метки вылетают по очереди. Если блок уже на экране (переход по якорю, обновление страницы) — сразу.
-    mm.add("(max-width: 720px), (max-height: 640px)", () => {
+    // совсем низкий экран (телефон лёжа): сцена не помещается — без закрепления. Карта собирается, когда блок
+    // появляется на экране: метки вылетают по очереди. Если блок уже на экране — сразу.
+    mm.add("(max-height: 599px)", () => {
       el.classList.add("is-ordered");
       const slots = q<HTMLElement>(".chaos__slot");
       const tasks = q<HTMLElement>(".chaos__task");
@@ -49,11 +49,12 @@ export function Chaos() {
       ScrollTrigger.create({ trigger: field, start: "top 88%", once: true, onEnter: () => show.play() });
       return () => { el.classList.remove("is-ordered"); gsap.set([...tasks, ...slots], { clearProps: "opacity,transform" }); };
     });
-    mm.add("(min-width: 721px) and (min-height: 641px)", () => {
+    // остальные экраны, включая телефоны: экран закрепляется, шум гаснет, метки слетаются в карту
+    mm.add({ wide: "(min-height: 600px) and (min-width: 721px)", narrow: "(min-height: 600px) and (max-width: 720px)" }, ctx => {
     q<HTMLElement>(".chaos__chip").forEach(c => gsap.set(c, { rotation: Number(c.dataset.rot ?? 0) }));
     const tl = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: el, start: "top top", end: "+=170%", scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 2 },
+      scrollTrigger: { trigger: el, start: "top top", end: ctx.conditions?.narrow ? "+=140%" : "+=170%", scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 2 },
     });
     tl.to(q(".chaos__chip[data-noise]"), { opacity: 0, scale: 0.6, filter: "blur(8px)", duration: 0.35, stagger: 0.02 }, 0.05)
       .to(chips, {

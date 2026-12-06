@@ -168,10 +168,18 @@
 @media (max-width: 720px) {
   .hero__title { font-size: clamp(44px, 13vw, 64px); }
   .hero__book .book { --w: min(230px, 56vw); }
-  .chaos__map { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  /* телефон: вся сцена (текст и карта из пяти колонок в две строки) помещается в один экран — его закрепляем */
+  .chaos__in { gap: 18px; align-content: center; padding-top: 84px; padding-bottom: 20px; }
+  .chaos__copy h2 { font-size: clamp(22px, 6.6vw, 28px); margin-bottom: 10px; }
+  .chaos__copy p { font-size: 14.5px; line-height: 1.45; }
   .chaos__field { min-height: 0; }
-  .chaos__in { min-height: 0; padding-top: 110px; padding-bottom: 90px; }
-  .chaos { min-height: 0; }
+  .chaos__map { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
+  .chaos__col { gap: 6px; }
+  .chaos__task { font-size: 12px; margin-bottom: 2px; padding-bottom: 6px; }
+  .chaos__slot, .chaos__chip { font-size: 12px; padding: 6px 9px; }
+  /* низкий экран без закрепления */
+  .chaos.is-ordered, .chaos.is-ordered .chaos__in { min-height: 0; }
+  .chaos.is-ordered .chaos__in { padding-top: 110px; padding-bottom: 90px; }
   .chaos__task { min-height: 0; }
   .inside__track { padding: 96px var(--pad) 70px; gap: 26px; }
   .inside__intro { width: 80vw; }
