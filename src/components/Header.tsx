@@ -90,7 +90,8 @@ export function Header() {
         <SmoothLink to="/#catalog" className="btn btn--sm hdr__cta">Выбрать гайд</SmoothLink>
         <button className="hdr__burger" type="button" aria-expanded={menu} aria-controls="mobile-menu"
                 aria-label={menu ? "Закрыть меню" : "Открыть меню"} onClick={() => setMenu(m => !m)}>
-          <span /><span />
+          <span className="hdr__bar" /><span className="hdr__bar" /><span className="hdr__bar" />
+          <span className="hdr__sun" />
         </button>
       </div>
       <div className="hdr__mobile" id="mobile-menu" ref={panel} hidden={!panelShown} inert={!menu || undefined}>
