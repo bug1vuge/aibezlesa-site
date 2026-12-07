@@ -32,7 +32,7 @@ const META: Record<string, { price: number; group: Group; short: string; audienc
   teachers: { price: 990, group: "niche", short: "Уроки, задания, проверка и родители", audience: "Педагогам и репетиторам" },
   smallbiz: { price: 990, group: "niche", short: "Клиенты, тексты, записи и учёт", audience: "Малому бизнесу" },
   sales: { price: 990, group: "niche", short: "Подготовка, письма, звонки и CRM", audience: "Продажникам" },
-  hr: { price: 1, group: "niche", short: "Вакансии, скрининг, интервью и адаптация", audience: "HR и рекрутерам" },
+  hr: { price: 990, group: "niche", short: "Вакансии, скрининг, интервью и адаптация", audience: "HR и рекрутерам" },
   designers: { price: 990, group: "niche", short: "Мудборды, генерация, макеты и презентации", audience: "Дизайнерам" },
   video: { price: 990, group: "niche", short: "Сценарии, съёмка, монтаж и упаковка", audience: "Видеомейкерам" },
   realty: { price: 990, group: "niche", short: "Объявления, фото, клиенты и сделки", audience: "Риелторам" },
