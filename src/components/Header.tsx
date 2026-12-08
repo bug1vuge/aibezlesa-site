@@ -58,23 +58,49 @@ export function Header() {
       .fromTo(items, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "expo.out", stagger: 0.05, clearProps: "transform,opacity" }, 0.12);
   }, [menu, panelShown]);
 
-  // тема шапки — по секции, которая сейчас под ней
+  // тема шапки — по секции, которая сейчас под ней. Раньше это считалось в каждом кадре прокрутки через
+  // elementsFromPoint (проверка всех слоёв страницы) — прокрутка подтормаживала. Теперь линию под шапкой
+  // отслеживает IntersectionObserver: браузер сообщает о смене секции сам, без работы в каждом кадре.
   useEffect(() => {
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const el = document.elementsFromPoint(window.innerWidth / 2, 36)
-        .find(n => n instanceof HTMLElement && n.closest("[data-theme]"));
-      const theme = (el as HTMLElement | undefined)?.closest<HTMLElement>("[data-theme]")?.dataset.theme;
-      setDark(theme === "dark");
-      setScrolled(window.scrollY > 40);
+    const LINE = 36;                                   // середина шапки по высоте
+    const inLine = new Set<Element>();
+    let io: IntersectionObserver | null = null;
+    const pick = () => {
+      const all = [...document.querySelectorAll<HTMLElement>("[data-theme]")];
+      const hit = all.filter(n => inLine.has(n));
+      // вложенная секция с темой важнее внешней; из соседних — та, что ниже по странице (она лежит поверх)
+      const el = hit.reverse().find(n => !hit.some(o => o !== n && n.contains(o)));
+      if (el) setDark(el.dataset.theme === "dark");
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
-    check();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    const t = window.setTimeout(check, 300);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); clearTimeout(t); };
+    const observe = () => {
+      io?.disconnect();
+      inLine.clear();
+      io = new IntersectionObserver(entries => {
+        for (const e of entries) (e.isIntersecting ? inLine.add(e.target) : inLine.delete(e.target));
+        pick();
+      }, { rootMargin: `-${LINE}px 0px -${Math.max(0, window.innerHeight - LINE - 1)}px 0px` });
+      document.querySelectorAll("[data-theme]").forEach(n => io!.observe(n));
+    };
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; setScrolled(window.scrollY > 40); });
+    };
+    observe();
+    onScroll();
+    // секции главной подгружаются отдельно, а сцены пересобираются после шрифтов — переподписываемся
+    const timers = [300, 1200].map(ms => window.setTimeout(observe, ms));
+    window.addEventListener("scenes:ready", observe);
+    window.addEventListener("resize", observe);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io?.disconnect();
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scenes:ready", observe);
+      window.removeEventListener("resize", observe);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [pathname]);
 
   return (

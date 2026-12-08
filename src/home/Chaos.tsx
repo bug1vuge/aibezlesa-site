@@ -56,12 +56,14 @@ export function Chaos() {
       defaults: { ease: "none" },
       scrollTrigger: { trigger: el, start: "top top", end: ctx.conditions?.narrow ? "+=140%" : "+=170%", scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 2 },
     });
-    tl.to(q(".chaos__chip[data-noise]"), { opacity: 0, scale: 0.6, filter: "blur(8px)", duration: 0.35, stagger: 0.02 }, 0.05)
+    tl.to(q(".chaos__chip[data-noise]"), { opacity: 0, scale: 0.6, duration: 0.35, stagger: 0.02 }, 0.05)
       .to(chips, {
         x: (_: number, c: HTMLElement) => delta(c, "x"),
         y: (_: number, c: HTMLElement) => delta(c, "y"),
-        rotation: 0, filter: "blur(0px)", opacity: 1, duration: 0.6, stagger: { each: 0.012, from: "random" }, ease: "power2.inOut",
+        rotation: 0, opacity: 1, duration: 0.6, stagger: { each: 0.012, from: "random" }, ease: "power2.inOut",
       }, 0.15)
+      .to(q(".chaos__clear"), { opacity: 1, duration: 0.35 }, 0.3)
+      .to(q(".chaos__ghost"), { opacity: 0, duration: 0.35 }, 0.3)
       .to(q(".chaos__task"), { opacity: 1, y: 0, duration: 0.25, stagger: 0.04 }, 0.55)
       .to(q(".chaos__before"), { opacity: 0, y: -30, duration: 0.25 }, 0.45)
       .to(q(".chaos__after"), { opacity: 1, y: 0, duration: 0.25 }, 0.62);
@@ -98,8 +100,12 @@ export function Chaos() {
             {tools.map((t, i) => (
               <span key={t} className="chaos__chip" data-tool={t}
                     data-rot={((rand(i + 7) - 0.5) * 26).toFixed(1)}
-                    style={{ left: `${4 + rand(i + 1) * 78}%`, top: `${4 + rand(i + 31) * 84}%`, filter: `blur(${(rand(i + 3) * 2.4).toFixed(1)}px)`,
-                             opacity: 0.45 + rand(i + 9) * 0.5 }}>{t}</span>
+                    style={{ left: `${4 + rand(i + 1) * 78}%`, top: `${4 + rand(i + 31) * 84}%`, opacity: 0.45 + rand(i + 9) * 0.5 }}>
+                {/* размытая копия рисуется один раз; при прокрутке она гаснет, а чёткая проявляется —
+                    фильтр не пересчитывается в каждом кадре */}
+                <span className="chaos__ghost" style={{ filter: `blur(${(rand(i + 3) * 2.4).toFixed(1)}px)` }}>{t}</span>
+                <span className="chaos__clear">{t}</span>
+              </span>
             ))}
             {NOISE.map((t, i) => (
               <span key={t} className="chaos__chip chaos__chip--noise" data-noise
