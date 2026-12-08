@@ -237,11 +237,21 @@ export function Finale() {
   useGSAP(() => {
     const el = root.current;
     if (!el || prefersReduced()) return;
-    // опушка поднимается рядами: дальние деревья медленнее, ближние быстрее
+    // опушка поднимается рядами: дальние деревья медленнее, ближние быстрее.
+    // Сдвиг задан долей высоты леса на экране: в единицах рисунка он на телефоне был почти незаметен,
+    // потому что узкий экран ужимает рисунок вдвое сильнее
+    const svg = el.querySelector<SVGSVGElement>(".treeline");
+    if (!svg) return;
+    const box = svg.viewBox.baseVal;
+    const shift = (depth: number) => () => {
+      const r = svg.getBoundingClientRect();
+      const scale = Math.max(r.width / box.width, r.height / box.height) || 1;
+      return (r.height * (0.1 + depth * 0.11)) / scale;
+    };
     el.querySelectorAll<SVGPathElement>(".treeline__row").forEach(row => {
-      const depth = Number(row.dataset.depth);
-      gsap.fromTo(row, { y: 40 + depth * 45 }, {
-        y: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true },
+      gsap.fromTo(row, { y: shift(Number(row.dataset.depth)) }, {
+        y: 0, ease: "none",
+        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
       });
     });
   }, { scope: root });

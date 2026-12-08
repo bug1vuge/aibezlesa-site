@@ -25,8 +25,10 @@
 }
 
 /* ================= первый экран ================= */
-.hero { position: relative; height: 100svh; min-height: 620px; background: var(--night); color: #fff; overflow: hidden; }
+.hero { --pin-tail: #956f98; position: relative; height: 100svh; min-height: 620px; background: var(--night); color: #fff; overflow: hidden; }
 .hero__stage { position: absolute; inset: 0; overflow: hidden; }
+/* хвост закреплённой сцены (см. global.css) теплеет вместе с рассветом: --dawn ведёт та же сцена, что и .hero__dawn */
+.pin-spacer > .hero[style*="position: fixed"]::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 100%; height: 40vh; pointer-events: none; background: #b57698; opacity: var(--dawn, 0); }
 .hero__dawn { position: absolute; inset: 0; opacity: 0; background: radial-gradient(120% 90% at 50% 70%, #ffb48a 0%, #f26b5b 26%, #6c5ce7 62%, #2b2c78 100%); }
 .hero__copy { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-top: 72px; padding-bottom: 12vh; }
 .hero__title { font-size: clamp(48px, 9.6vw, 148px); line-height: 0.95; letter-spacing: -0.045em; font-weight: 700; margin: 0 0 28px; max-width: 10ch; text-wrap: balance; }
@@ -44,7 +46,7 @@
 @keyframes hint { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
 
 /* ================= лес сервисов ================= */
-.chaos { position: relative; min-height: 100svh; background: linear-gradient(180deg, #2b2c78 0%, var(--night) 40%, var(--night) 100%); color: #fff; overflow: hidden; }
+.chaos { --pin-tail: var(--night); position: relative; min-height: 100svh; background: linear-gradient(180deg, #2b2c78 0%, var(--night) 40%, var(--night) 100%); color: #fff; overflow: hidden; }
 .chaos__in { min-height: 100svh; display: grid; grid-template-columns: minmax(280px, 0.8fr) 1.6fr; gap: clamp(24px, 4vw, 64px); align-items: center; padding-top: 90px; padding-bottom: 60px; }
 .chaos__copy { position: relative; display: grid; }
 .chaos__before, .chaos__after { grid-area: 1 / 1; }
@@ -71,7 +73,7 @@
 .chaos.is-ordered .chaos__before { display: none; }
 
 /* ================= страницы гайдов ================= */
-.inside { position: relative; background: linear-gradient(180deg, var(--night) 0%, #2a2470 55%, #3d2f86 100%); color: #fff; overflow: hidden; }
+.inside { --pin-tail: #3d2f86; position: relative; background: linear-gradient(180deg, var(--night) 0%, #2a2470 55%, #3d2f86 100%); color: #fff; overflow: hidden; }
 .inside__track { display: flex; align-items: center; gap: clamp(24px, 3vw, 48px); min-height: 100svh; padding: 110px var(--pad) 70px; width: max-content; }
 .inside__intro { flex: none; width: min(420px, 82vw); }
 .inside__title { font-size: clamp(34px, 4.6vw, 66px); margin-bottom: 22px; }
@@ -198,6 +200,9 @@
   .inside__page figcaption { left: -8px; right: 10px; font-size: 13px; padding: 11px 13px; }
   .inside.is-static .inside__page { width: min(86vw, 360px); }
   .upd__versions { grid-template-columns: 1fr; }
+  /* телефон: лес занимает ту же долю экрана, что на десктопе, иначе подъём деревьев почти не виден */
+  .finale { padding-bottom: clamp(250px, 40svh, 340px); }
+  .finale__trees { height: clamp(260px, 44svh, 380px); }
   .steps { grid-template-columns: 1fr; }
   .faq__a p { padding-right: 0; }
 }

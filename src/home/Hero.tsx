@@ -58,6 +58,7 @@ export function Hero() {
       });
       tl.to(q(".forest-glow"), { scale: 1.9, duration: 1 }, 0)
         .to(q(".hero__dawn"), { opacity: 1, duration: 0.9 }, 0.1)
+        .fromTo(el, { "--dawn": 0 }, { "--dawn": 1, duration: 0.9 }, 0.1)
         .to(q(".forest-sky"), { opacity: 0.25, duration: 0.9 }, 0.1)
         .to(q(".hero__copy"), { y: -140, opacity: 0, duration: 0.35 }, 0)
         .to(q(".hero__hint"), { opacity: 0, duration: 0.12 }, 0)

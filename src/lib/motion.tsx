@@ -10,6 +10,15 @@ gsap.registerPlugin(ScrollTrigger, Flip, useGSAP);
 // на телефоне адресная строка то прячется, то появляется: без этого каждый раз пересчитываются все сцены
 // и анимации, привязанные к прокрутке, срабатывают не там (или не срабатывают)
 ScrollTrigger.config({ ignoreMobileResize: true });
+// …но тогда закреплённая сцена остаётся высотой со старый экран, и когда браузер прячет свои панели,
+// под ней проступает светлый фон страницы. Текущая высота экрана уходит в переменную, а global.css
+// растягивает по ней закреплённую сцену (без пересчёта сцен)
+if (typeof window !== "undefined") {
+  const setVh = () => document.documentElement.style.setProperty("--vh-live", `${window.innerHeight}px`);
+  setVh();
+  window.addEventListener("resize", setVh, { passive: true });
+  window.visualViewport?.addEventListener("resize", setVh, { passive: true });
+}
 export { gsap, ScrollTrigger, Flip, useGSAP };
 
 export const prefersReduced = () =>
