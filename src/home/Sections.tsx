@@ -237,27 +237,32 @@ export function Finale() {
   useGSAP(() => {
     const el = root.current;
     if (!el || prefersReduced()) return;
-    // опушка поднимается рядами: дальние деревья медленнее, ближние быстрее.
-    // Сдвиг задан долей высоты леса на экране: в единицах рисунка он на телефоне был почти незаметен,
-    // потому что узкий экран ужимает рисунок вдвое сильнее
+    // опушка поднимается рядами прямо на глазах: сцена идёт, пока лес въезжает в экран, а не пока
+    // въезжает весь блок, — иначе к моменту, когда деревья видны, они уже почти на месте.
+    // Сдвиг — доля высоты леса на экране (в единицах рисунка узкий экран ужимал его вдвое):
+    // дальний ряд стартует на треть ниже, ближний почти целиком спрятан за краем
+    const trees = el.querySelector<HTMLElement>(".finale__trees");
     const svg = el.querySelector<SVGSVGElement>(".treeline");
-    if (!svg) return;
+    if (!trees || !svg) return;
     const box = svg.viewBox.baseVal;
     const shift = (depth: number) => () => {
       const r = svg.getBoundingClientRect();
       const scale = Math.max(r.width / box.width, r.height / box.height) || 1;
-      return (r.height * (0.1 + depth * 0.11)) / scale;
+      return (r.height * (0.3 + depth * 0.22)) / scale;
     };
-    el.querySelectorAll<SVGPathElement>(".treeline__row").forEach(row => {
-      gsap.fromTo(row, { y: shift(Number(row.dataset.depth)) }, {
-        y: 0, ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
-      });
+    const tl = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: trees, start: "top bottom", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
     });
+    el.querySelectorAll<SVGPathElement>(".treeline__row").forEach(row => {
+      tl.fromTo(row, { y: shift(Number(row.dataset.depth)) }, { y: 0, duration: 1 }, 0);
+    });
+    // за лесом встаёт солнце: поднимается и разгорается вместе с опушкой
+    tl.fromTo(el.querySelector(".finale__sun"), { yPercent: 55, scale: 0.6, opacity: 0.25 }, { yPercent: 0, scale: 1, opacity: 1, duration: 1 }, 0);
   }, { scope: root });
   return (
     <section className="finale" ref={root} data-theme="dark" aria-label="Начать">
-      <div className="finale__trees" aria-hidden><TreeLine /></div>
+      <div className="finale__trees" aria-hidden><div className="finale__sun" /><TreeLine /></div>
       <div className="wrap finale__in">
         <Split as="h2" text={"Выход из леса\nближе, чем кажется"} className="finale__title" />
         <p>Начните с бесплатной главы. Через 15 минут у вас будет первый результат, а не ещё одна вкладка «почитать потом».</p>

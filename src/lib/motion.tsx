@@ -14,10 +14,12 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 // под ней проступает светлый фон страницы. Текущая высота экрана уходит в переменную, а global.css
 // растягивает по ней закреплённую сцену (без пересчёта сцен)
 if (typeof window !== "undefined") {
-  const setVh = () => document.documentElement.style.setProperty("--vh-live", `${window.innerHeight}px`);
-  setVh();
+  // переменная на корне пересчитывает стили всей страницы — меняем её не чаще кадра и только при новой высоте
+  let vh = 0, raf = 0;
+  const apply = () => { raf = 0; const h = window.innerHeight; if (h === vh) return; vh = h; document.documentElement.style.setProperty("--vh-live", `${h}px`); };
+  const setVh = () => { if (!raf) raf = requestAnimationFrame(apply); };
+  apply();
   window.addEventListener("resize", setVh, { passive: true });
-  window.visualViewport?.addEventListener("resize", setVh, { passive: true });
 }
 export { gsap, ScrollTrigger, Flip, useGSAP };
 
