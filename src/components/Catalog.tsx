@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FILTERS, GUIDES, bundleWorth, freeOf, guideById, pagesLabel, rub, type Bundle, type Product } from "../data/catalog";
 import { gsap, prefersReduced, ScrollTrigger } from "../lib/motion";
 import { Book } from "./Book";
@@ -35,6 +35,20 @@ export function Catalog({ initial = "all" }: { initial?: FilterId }) {
     if (!b || b.scrollWidth <= b.clientWidth) return;
     b.scrollTo({ left: btn.offsetLeft - (b.clientWidth - btn.offsetWidth) / 2, behavior: prefersReduced() ? "auto" : "smooth" });
   };
+  // Колесо над строкой фильтров. Раньше строка целиком была исключена из плавной прокрутки, и когда она
+  // проезжала под курсором, страница на кадр прыгала нативно, а потом плавная прокрутка возвращала её назад —
+  // отсюда рывок на стыке с каталогом. Теперь исключение включается только для горизонтального жеста
+  // (тачпад вбок), вертикальная прокрутка всегда идёт через плавный скролл.
+  useEffect(() => {
+    const b = bar.current;
+    if (!b) return;
+    const pick = (e: WheelEvent) => {
+      const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY) && b.scrollWidth > b.clientWidth;
+      b.toggleAttribute("data-lenis-prevent-wheel", sideways);
+    };
+    b.addEventListener("wheel", pick, { passive: true, capture: true });
+    return () => b.removeEventListener("wheel", pick, { capture: true });
+  }, []);
   const before = useRef<Snapshot | null>(null);
   const busy = useRef(false);
 
@@ -78,7 +92,7 @@ export function Catalog({ initial = "all" }: { initial?: FilterId }) {
 
   return (
     <div className="cat">
-      <div className="cat__filters" role="toolbar" aria-label="Фильтр каталога" data-lenis-prevent-wheel ref={bar}>
+      <div className="cat__filters" role="toolbar" aria-label="Фильтр каталога" ref={bar}>
         {FILTERS.map(f => (
           <button key={f.id} type="button" className="cat__filter" aria-pressed={filter === f.id}
                   onClick={e => { change(f.id); reveal(e.currentTarget); }}>
