@@ -10,24 +10,9 @@ gsap.registerPlugin(ScrollTrigger, Flip, useGSAP);
 // на телефоне адресная строка то прячется, то появляется: без этого каждый раз пересчитываются все сцены
 // и анимации, привязанные к прокрутке, срабатывают не там (или не срабатывают)
 ScrollTrigger.config({ ignoreMobileResize: true });
-// На сенсорных экранах система прокручивает страницу в своём потоке, а сцены догоняют её на кадр позже:
-// закреплённые блоки дрожат и прыгают, а прячущаяся адресная строка меняет высоту экрана прямо на ходу.
-// normalizeScroll ведёт прокрутку пальцем синхронно с анимацией, и строка браузера больше не прыгает.
-// Прокрутка внутри окон, ленты фильтров и галереи страниц остаётся своей (allowNestedScroll)
-let normalizer: ReturnType<typeof ScrollTrigger.normalizeScroll> | null = null;
-if (typeof window !== "undefined" && ScrollTrigger.isTouch === 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  // ленты с прокруткой вбок (фильтры каталога, страницы гайда) листаются сами, если палец идёт вбок;
-  // вертикальный свайп, начатый на ленте, по-прежнему прокручивает страницу
-  let sx = 0, sy = 0;
-  window.addEventListener("touchstart", e => { const p = e.touches[0]; if (p) { sx = p.clientX; sy = p.clientY; } }, { passive: true, capture: true });
-  const sideways = (e: Event) => {
-    const el = e.target instanceof Element ? e.target : null;
-    if (!el?.closest(".cat__filters, .pd__pages")) return false;
-    const p = (e as TouchEvent).touches?.[0] ?? (e as TouchEvent).changedTouches?.[0];
-    return !!p && Math.abs(p.clientX - sx) > Math.abs(p.clientY - sy);
-  };
-  normalizer = ScrollTrigger.normalizeScroll({ type: "touch", allowNestedScroll: true, lockAxis: false, ignoreCheck: sideways }) ?? null;
-}
+// Прокрутку пальцем ведёт сам телефон: она плавная на любой скорости и двигает страницу по долям пикселя.
+// (normalizeScroll из GSAP пробовали: он двигает страницу целыми пикселями, и при медленной прокрутке
+// всё содержимое мелко дрожало.) Белого под закреплёнными сценами не видно и без него — см. pin-spacer в global.css
 export { gsap, ScrollTrigger, Flip, useGSAP };
 
 export const prefersReduced = () =>
@@ -121,8 +106,6 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       }
       const l = lenisRef.current;
       if (l) { if (locks.current > 0) l.stop(); else l.start(); }
-      // пока открыто окно, страница под ним пальцем не прокручивается
-      if (normalizer) { if (locks.current > 0) normalizer.disable(); else normalizer.enable(); }
     },
   };
   return <ScrollCtx.Provider value={api}>{children}</ScrollCtx.Provider>;
