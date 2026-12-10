@@ -187,6 +187,10 @@
   .chaos__copy p { font-size: 14.5px; line-height: 1.45; }
   .chaos__field { min-height: 0; }
   .chaos__map { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
+  /* во втором ряду две колонки на три места: «Поиск и документы» занимает две — заголовок в одну строку,
+     линии под заголовками на одной высоте, ряд во всю ширину, как первый */
+  .chaos__col:nth-child(4) { grid-column: span 2; }
+  .chaos__task { white-space: nowrap; }
   .chaos__col { gap: 6px; }
   .chaos__task { font-size: 12px; margin-bottom: 2px; padding-bottom: 6px; }
   .chaos__slot, .chaos__chip { font-size: 12px; padding: 6px 9px; }
@@ -247,4 +251,9 @@
   .prof__lantern[data-depth="3"] .book { --w: 90px; }
   .prof__lantern[data-depth="1"] { display: none; }
   .prof__lead { font-size: 16px; }
+}
+
+@media (max-width: 359px) {
+  /* самые узкие телефоны: «Тексты и ответы» помещается в свою колонку */
+  .chaos__task { font-size: 11px; letter-spacing: -0.01em; }
 }
