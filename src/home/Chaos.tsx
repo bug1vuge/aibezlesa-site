@@ -56,6 +56,8 @@ export function Chaos() {
       defaults: { ease: "none" },
       scrollTrigger: { trigger: el, start: "top top", end: ctx.conditions?.narrow ? "+=140%" : "+=170%", scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 2 },
     });
+    // фон под закреплённой сценой — её же цвета (global.css): если сцена запоздает на кадр, белого не видно
+    if (el.parentElement?.classList.contains("pin-spacer")) el.parentElement.classList.add("pin-spacer--chaos");
     tl.to(q(".chaos__chip[data-noise]"), { opacity: 0, scale: 0.6, duration: 0.35, stagger: 0.02 }, 0.05)
       .to(chips, {
         x: (_: number, c: HTMLElement) => delta(c, "x"),

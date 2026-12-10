@@ -32,6 +32,8 @@ export function Inside() {
       const tl = gsap.timeline({
         scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist()}`, scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1 },
       });
+      // фон под закреплённой сценой — её же цвета (global.css): если сцена запоздает на кадр, белого не видно
+      if (el.parentElement?.classList.contains("pin-spacer")) el.parentElement.classList.add("pin-spacer--inside");
       tl.to(track, { x: () => -dist(), ease: "none" });
       // страницы слегка «дышат» при движении ленты
       gsap.utils.toArray<HTMLElement>(track.querySelectorAll(".inside__page")).forEach(p => {

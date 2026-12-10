@@ -48,6 +48,8 @@ export function Hero() {
         defaults: { ease: "none" },
         scrollTrigger: { trigger: el, start: "top top", end: mobile ? "+=140%" : "+=210%", scrub: 0.8, pin: true, anticipatePin: 1, refreshPriority: 3 },
       });
+      // фон под закреплённой сценой — её же цвета (global.css): если сцена запоздает на кадр, белого не видно
+      if (el.parentElement?.classList.contains("pin-spacer")) el.parentElement.classList.add("pin-spacer--hero");
       // лес расступается: ближние слои — сильнее, дальние — едва заметно
       q(".forest-layer").forEach((layer, i) => {
         const depth = i / 5;

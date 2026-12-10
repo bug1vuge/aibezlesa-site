@@ -37,16 +37,15 @@ html.is-locked { overflow: hidden; padding-right: var(--sbw); }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 /* закреплённая сцена всегда не ниже экрана: панели браузера спрятались — сцена дотягивается до низа */
-.pin-spacer > [style*="position: fixed"] { min-height: var(--vh-live, 100svh) !important; }
-/* под закреплённой сценой не должно быть светлого фона страницы. На iPhone сцена встаёт на место на кадр позже
-   прокрутки, а встроенные браузеры (Instagram, Telegram) прячут свою панель, не сообщая странице новую высоту экрана.
-   В обоих случаях открывается то, что лежит под сценой, — поэтому там её же цвета: сверху цвет верха сцены,
-   ниже — цвет её низа. Обычно этот фон полностью закрыт самой сценой */
-.pin-spacer:has(> .hero) { background: linear-gradient(180deg, #1a1b4a 0, #1a1b4a 60svh, #956f98 100svh, #b57698 100%); }
-.pin-spacer:has(> .chaos) { background: linear-gradient(180deg, #2b2c78 0, var(--night) 40svh, var(--night) 100%); }
-.pin-spacer:has(> .inside) { background: linear-gradient(180deg, var(--night) 0, #2a2470 55svh, #3d2f86 100svh, #3d2f86 100%); }
+/* под закреплённой сценой не должно быть светлого фона страницы: если сцена запоздает на кадр или встроенный
+   браузер (Instagram, Telegram) спрячет свою панель, не сообщив новую высоту экрана, откроется то, что под ней.
+   Там её же цвета: сверху цвет верха сцены, ниже — цвет её низа. Класс ставит сама сцена (без :has — на iPhone
+   он заставлял перепроверять стили всей страницы) */
+.pin-spacer--hero { background: linear-gradient(180deg, #1a1b4a 0, #1a1b4a 60svh, #956f98 100svh, #b57698 100%); }
+.pin-spacer--chaos { background: linear-gradient(180deg, #2b2c78 0, var(--night) 40svh, var(--night) 100%); }
+.pin-spacer--inside { background: linear-gradient(180deg, var(--night) 0, #2a2470 55svh, #3d2f86 100svh, #3d2f86 100%); }
 /* «перетяг» у верха главной открывает фон за страницей: он тёмный, как первый экран */
-html:has(.hero) { background: var(--night); }
+html.is-home { background: var(--night); }
 
 body {
   margin: 0;
