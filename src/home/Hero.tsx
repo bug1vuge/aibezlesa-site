@@ -32,15 +32,19 @@ export function Hero() {
         .fromTo(q(".forest-glow"), { opacity: 0 }, { opacity: 1, duration: 2.4, ease: "power2.out" }, 0.1)
         .fromTo(q(".hero__title .split-line > span"), { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.06 }, 0.35)
         .fromTo(q(".hero__lead, .hero__actions"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.1 }, 0.75);
-      buildScroll();
+      // шрифты на месте: пересчитываем сцены сверху вниз и сообщаем, что страница готова
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+      window.dispatchEvent(new Event("scenes:ready"));
     });
     let started = false;
     const go = () => { if (started) return; started = true; requestAnimationFrame(() => requestAnimationFrame(start)); };
     document.fonts.ready.then(go);
     const fallback = window.setTimeout(go, 1500);
 
-    const buildScroll = () => {
-      window.clearTimeout(fallback);
+    // Сцена на скролле и закрепление создаются сразу, не дожидаясь шрифтов: высота первого экрана от них
+    // не зависит. Раньше она появлялась только после шрифтов, и если человек уже начал листать
+    // (на мобильном интернете — почти всегда), первый экран внезапно закреплялся и отскакивал к верху
     const mm = gsap.matchMedia();
     mm.add({ desktop: "(min-width: 721px)", mobile: "(max-width: 720px)" }, ctx => {
       const mobile = ctx.conditions?.mobile;
@@ -67,11 +71,7 @@ export function Hero() {
           { yPercent: 0, scale: 1, rotateX: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.3)
         .fromTo(q(".hero__outro"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 0.62);
     });
-      // сцена первого экрана создаётся позже остальных (после шрифтов) — упорядочиваем пересчёт сверху вниз
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-      window.dispatchEvent(new Event("scenes:ready"));
-    };
+    ScrollTrigger.sort();
     return () => window.clearTimeout(fallback);
   }, { scope: root });
 
