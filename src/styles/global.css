@@ -47,6 +47,33 @@ html.lenis, html.lenis body { height: auto; }
 /* «перетяг» у верха главной открывает фон за страницей: он тёмный, как первый экран */
 html.is-home { background: var(--night); }
 
+/* полосы прокрутки в цветах сайта: ползунок идёт от фиолетового к рассветному, как путь страницы.
+   На телефонах полосы системные и прячутся сами, их это не касается */
+:root {
+  --sb-track: var(--paper-2);
+  --sb-thumb: linear-gradient(180deg, var(--violet), var(--dawn));
+  --sb-thumb-hover: linear-gradient(180deg, #7d6ef0, var(--dawn-2));
+  --sb-flat: #8f86e8;
+}
+html.is-home { --sb-track: var(--night); }
+::-webkit-scrollbar { width: 12px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--sb-thumb) padding-box;
+  min-height: 48px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover) padding-box; }
+::-webkit-scrollbar-thumb:horizontal { min-width: 48px; background: linear-gradient(90deg, var(--violet), var(--dawn)) padding-box; }
+html::-webkit-scrollbar-track { background: var(--sb-track); }
+/* Firefox понимает только два цвета */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-color: var(--sb-flat) var(--sb-track); scrollbar-width: thin; }
+  * { scrollbar-color: color-mix(in srgb, var(--violet) 55%, transparent) transparent; scrollbar-width: thin; }
+}
+
 body {
   margin: 0;
   background: var(--paper);
