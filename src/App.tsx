@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
@@ -15,12 +15,26 @@ const PrivacyPage = lazy(() => import("./pages/Legal").then(m => ({ default: m.P
 import { SmoothScroll } from "./lib/motion";
 import { NavigationProvider } from "./lib/navigation";
 
-/** Смена страницы: заголовок (прокрутку к месту и пересчёт сцен делает NavigationProvider) */
+declare global {
+  interface Window { ym?: (id: number, action: string, ...args: unknown[]) => void }
+}
+const METRIKA_ID = 115949190;
+
+/** Смена страницы: заголовок и просмотр в Метрике (прокрутку к месту и пересчёт сцен делает NavigationProvider).
+ *  Первый просмотр Метрика считает сама при загрузке, здесь — только переходы внутри сайта */
 function RouteEffects() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const prevUrl = useRef<string | null>(null);
   useEffect(() => {
     if (pathname === "/") document.title = "ИИ без тёмного леса — гайды по нейросетям";
-  }, [pathname]);
+    const url = window.location.href;
+    if (prevUrl.current !== null && prevUrl.current !== url) {
+      // заголовок новой страницы ставится в её эффекте, поэтому отправляем просмотр в следующем кадре
+      const referer = prevUrl.current;
+      requestAnimationFrame(() => window.ym?.(METRIKA_ID, "hit", url, { referer, title: document.title }));
+    }
+    prevUrl.current = url;
+  }, [pathname, search]);
   return null;
 }
 

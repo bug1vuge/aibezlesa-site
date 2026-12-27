@@ -7,3 +7,4 @@ export const SELLER = {
 };
 
 export const OFFER_DATE = "6 декабря 2026";
+export const PRIVACY_DATE = "27 декабря 2026";
